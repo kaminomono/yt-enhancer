@@ -1,0 +1,149 @@
+/* ===== 網頁內滿版 ===== */
+html.yte-fp, html.yte-fp body { overflow: hidden !important; }
+html.yte-fp #masthead-container,
+html.yte-fp ytd-app > #masthead { display: none !important; }
+
+/* 推薦影片、頻道資訊等位於較高的疊層，z-index 無法蓋過；
+   改為整個觀看頁隱形，只讓播放器與聊天室可見（visibility 可由子元素覆寫） */
+html.yte-fp ytd-watch-flexy { visibility: hidden !important; }
+html.yte-fp ytd-watch-flexy ytd-player#ytd-player,
+html.yte-fp ytd-watch-flexy ytd-live-chat-frame#chat { visibility: visible !important; }
+
+html.yte-fp ytd-watch-flexy ytd-player#ytd-player {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: calc(100vw - var(--yte-chat-w, 0px)) !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  z-index: 2000 !important;
+}
+html.yte-fp ytd-watch-flexy ytd-player#ytd-player #container,
+html.yte-fp ytd-watch-flexy ytd-player#ytd-player .html5-video-player {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+
+html.yte-fp ytd-watch-flexy ytd-live-chat-frame#chat {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  width: var(--yte-chat-w, 360px) !important;
+  height: 100vh !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  z-index: 2000 !important;
+}
+html.yte-fp ytd-watch-flexy ytd-live-chat-frame#chat iframe { height: 100% !important; }
+html.yte-fp.yte-fp-nochat ytd-watch-flexy ytd-live-chat-frame#chat {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  left: -10000px !important;
+  right: auto !important;
+}
+
+#yte-chat-resizer {
+  display: none;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--yte-chat-w, 360px) - 3px);
+  width: 6px;
+  cursor: col-resize;
+  z-index: 2003;
+}
+html.yte-fp:not(.yte-fp-nochat) #yte-chat-resizer { display: block; }
+#yte-chat-resizer:hover, #yte-chat-resizer.dragging { background: rgba(255, 255, 255, .25); }
+#yte-drag-overlay { position: fixed; inset: 0; z-index: 2004; cursor: col-resize; }
+
+/* ===== 直播時間 ===== */
+.ytp-chrome-bottom .ytp-time-display { display: flex !important; align-items: center; }
+#yte-clock { margin: 0 8px 0 6px; white-space: nowrap; }
+
+/* ===== 滿版時右下角按讚按鈕（隨控制列自動隱藏） ===== */
+#yte-like {
+  display: none;
+  position: absolute;
+  right: 16px;
+  bottom: 64px;
+  z-index: 61;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .45);
+  cursor: pointer;
+  transition: opacity .25s, background .15s;
+}
+html.yte-fp #yte-like { display: block; }
+#yte-like:hover { background: rgba(0, 0, 0, .7); }
+#yte-like svg { width: 100%; height: 100%; fill: #fff; }
+#movie_player.ytp-autohide #yte-like { opacity: 0; pointer-events: none; }
+
+/* ===== 直播觀看人數 ===== */
+#yte-viewers { margin: 0 8px 0 4px; white-space: nowrap; }
+#yte-viewers-ov {
+  position: absolute;
+  z-index: 60;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  font: 13px/1.4 "Roboto", sans-serif;
+  pointer-events: none;
+}
+#yte-viewers-ov[data-pos="tl"] { top: 12px; left: 12px; }
+#yte-viewers-ov[data-pos="tr"] { top: 12px; right: 12px; }
+#yte-viewers-ov[data-pos="bl"] { bottom: 64px; left: 12px; }
+#yte-viewers-ov[data-pos="br"] { bottom: 64px; right: 12px; }
+/* 滿版顯示按讚按鈕時，右下角的人數標籤往上移避免重疊 */
+html.yte-fp #yte-like ~ #yte-viewers-ov[data-pos="br"],
+html.yte-fp #movie_player:has(#yte-like) #yte-viewers-ov[data-pos="br"] { bottom: 118px; }
+
+/* ===== 截圖按鈕 ===== */
+.yte-ss-button { display: inline-flex !important; align-items: center; justify-content: center; }
+.yte-ss-button svg { width: 60%; height: 60%; fill: #fff; }
+
+/* ===== GIF 錄製按鈕 ===== */
+.yte-gif-button { display: inline-flex !important; align-items: center; justify-content: center; width: auto !important; min-width: 48px; padding: 0 6px !important; }
+.yte-gif-button .yte-gif-label { font: bold 13px/1 "Roboto", sans-serif; color: #fff; letter-spacing: .5px; white-space: nowrap; }
+.yte-gif-button.recording .yte-gif-label { color: #ff4e45; }
+.yte-gif-button.encoding .yte-gif-label { color: #ffd54f; }
+
+/* ===== MP4 片段錄製按鈕 ===== */
+.yte-clip-button { display: inline-flex !important; align-items: center; justify-content: center; width: auto !important; min-width: 48px; padding: 0 6px !important; }
+.yte-clip-button .yte-clip-label { font: bold 13px/1 "Roboto", sans-serif; color: #fff; letter-spacing: .5px; white-space: nowrap; }
+.yte-clip-button.recording .yte-clip-label { color: #ff4e45; }
+.yte-clip-button.encoding .yte-clip-label { color: #ffd54f; }
+
+/* ===== 社群圖片點擊開原圖（s0）：適用頁面顯示手指游標 ===== */
+html[data-yte-s0] ytd-backstage-image-renderer #image-container { cursor: pointer; }
+
+/* ===== 提示 ===== */
+#yte-toast {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .75);
+  color: #fff;
+  font: 14px/1.4 sans-serif;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+}
+#yte-toast.yte-show { opacity: 1; }
+#yte-toast.yte-error { background: rgba(180, 30, 30, .85); }

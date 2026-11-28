@@ -1,0 +1,75 @@
+# YouTube 介面增強（yt-enhancer）v0.5.1
+
+Chrome / Edge / Brave 用的 YouTube 增強擴充功能（Manifest V3）：網頁內滿版、截圖、GIF／APNG／WebP 動圖與 MP4 片段錄製、固定畫質、解鎖 DVR 回放、直播實際時刻與觀看人數、Shorts／Live 網址轉換、聊天室貼圖代碼複製與表情面板、社群貼文／會員徽章／自訂表情下載器等。所有功能都能在設定頁個別開關。
+
+完整功能說明請看 [說明書.txt](說明書.txt)。
+
+## 安裝 / 更新
+1. 下載本專案（`git clone` 或 GitHub 上的 Code → Download ZIP 後解壓縮）
+2. 開啟擴充功能頁：Chrome `chrome://extensions`／Edge `edge://extensions`／Brave `brave://extensions`
+3. 開啟右上角「開發人員模式」→「載入未封裝項目」→ 選擇 `yt-enhancer` 資料夾
+4. 更新後：在擴充功能卡片上按「重新載入」（↻），**再重新整理已開啟的 YouTube 分頁**
+5. 點工具列上的擴充圖示可開啟設定頁
+
+## 預設熱鍵
+設定頁「熱鍵」分頁可自訂（Backspace / Delete 清除）。
+
+| 熱鍵 | 功能 |
+|---|---|
+| F2 | 切換網頁內滿版 / 一般顯示 |
+| H | 顯示 / 隱藏聊天室（僅滿版時） |
+| F4 | 截圖 |
+| F8 | 開始 / 停止錄製 GIF（或 APNG / WebP） |
+| F9 | 開始 / 停止錄製 MP4 片段 |
+| F | 真全螢幕（YouTube 原生） |
+
+焦點在聊天室時熱鍵一樣有效；在輸入框打字時只有 F1～F12 會觸發。
+
+## 功能一覽
+- **網頁內滿版**：播放器填滿視窗、聊天室固定右側並可拖曳調整寬度；直播中／直播存檔可自動進入，支援頻道白名單
+- **截圖**：原生解析度，PNG / JPG / WebP，存檔或複製到剪貼簿，可自訂子資料夾與檔名範本（`{date}_{time}_{videoId}` 等）
+- **動圖錄製**：GIF（256 色）／APNG（全彩無損）／WebP，可設幀率、尺寸、時間上限與調色盤模式
+- **MP4 片段錄製**：含聲音，跟隨播放畫質；存檔前自動轉成一般 MP4（不重新編碼）
+- **固定畫質**：4K～144p 或最高畫質，可優先選用 Premium 高位元率
+- **解鎖 DVR 回放**：關閉 DVR 的直播也能倒轉，回放上限放寬到 7 天
+- **直播時間與觀看人數**：控制列顯示目前畫面的實際時刻，直播中顯示觀看人數
+- **網址轉換**：`/shorts/ID`、`/live/ID` → `/watch?v=ID`
+- **聊天室**：點會員貼圖複製代碼（`:_xxx:`）、Ctrl+C 自動轉代碼；表情面板可調 3～7 行，加入愛心與自訂符號分類
+- **頻道 / 社群**：社群圖片開原圖（s0）、社群貼文下載成 ZIP（附離線閱讀器）、會員徽章／自訂表情／頭像／橫幅下載、會員影片清單分頁
+
+## 專案結構
+```
+├─ manifest.json        擴充設定
+├─ background.js        下載處理、GIF 編碼轉送
+├─ common/defaults.js   預設值與共用工具
+├─ content/             YouTube 頁面功能（滿版、截圖、GIF、MP4、時間、人數、社群原圖…）
+├─ main-world/          在網頁本身環境執行：DVR 解鎖、畫質控制、會員影片清單分頁、
+│                       社群貼文下載器、會員徽章等下載器、聊天室輔助
+├─ chat/                聊天室功能（貼圖代碼複製、表情面板）
+├─ offscreen/           GIF / 動圖編碼頁面
+├─ options/             設定頁
+├─ lib/                 第三方函式庫（gifenc、JSZip）
+├─ tools/reader-generator/  社群貼文閱讀器產生器（Python）
+└─ 說明書.txt           完整使用說明
+```
+
+## 社群貼文閱讀器產生器
+`tools/reader-generator/` 是配套的桌面小工具：選擇已解壓的「頻道名稱/」資料夾（內含 post001、post002…），在上一層產生 `頻道名稱_閱讀器.html` 離線閱讀器（側欄、搜尋、新舊排序、深淺色、點圖放大、會員篩選）。
+
+- **直接使用**：到 [Releases](../../releases) 下載 `YouTube社群貼文閱讀器產生器.exe`（Windows）
+- **用 Python 執行**：`python tools/reader-generator/build_reader_gui.py`（需 Python 3.9+，內建 tkinter 即可，無其他相依套件）
+- **自行打包 exe**：安裝 `pyinstaller` 後執行 `tools/reader-generator/打包exe.bat`
+
+詳細說明見 [YouTube社群貼文閱讀器產生器-說明.txt](tools/reader-generator/YouTube社群貼文閱讀器產生器-說明.txt)。
+
+## 注意事項
+- 變更「解鎖 DVR 回放」設定後需重新整理 YouTube 頁面；若同時安裝 DVR-chan 等同類使用者腳本，請擇一使用
+- 社群圖片開原圖、會員影片清單分頁、聊天室表情面板、社群貼文下載器、會員徽章等下載器已內建；若原本有使用對應的油猴腳本，請在 Tampermonkey 停用，避免重複執行
+- 截圖／錄影存到下載資料夾最上層而不是指定子資料夾時，代表瀏覽器下載功能失敗、改用了備援方式，歡迎回報
+
+## 授權
+本專案以 [MIT](LICENSE) 授權釋出。
+
+內含第三方函式庫：
+- [gifenc](https://github.com/mattdesl/gifenc)：MIT，見 [lib/gifenc-LICENSE.md](lib/gifenc-LICENSE.md)
+- [JSZip](https://github.com/Stuk/jszip)：MIT / GPLv3 雙授權，見 [lib/jszip-LICENSE.md](lib/jszip-LICENSE.md)

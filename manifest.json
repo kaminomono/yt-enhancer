@@ -1,0 +1,129 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube 介面增強",
+  "version": "0.5.1",
+  "description": "網頁內滿版、截圖、固定畫質、解鎖 DVR 回放、聊天室貼圖代碼複製、直播時間顯示",
+  "permissions": [
+    "storage",
+    "downloads",
+    "downloads.ui",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "YouTube 介面增強 設定"
+  },
+  "options_page": "options/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "exclude_matches": [
+        "https://www.youtube.com/live_chat*",
+        "https://www.youtube.com/live_chat_replay*"
+      ],
+      "js": [
+        "main-world/shorts-redirect.js",
+        "main-world/dvr-patch.js",
+        "main-world/player-bridge.js",
+        "main-world/members-tab.js",
+        "main-world/asset-dl.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "exclude_matches": [
+        "https://www.youtube.com/live_chat*",
+        "https://www.youtube.com/live_chat_replay*"
+      ],
+      "js": [
+        "lib/jszip.js",
+        "main-world/community-dl.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/live_chat*",
+        "https://www.youtube.com/live_chat_replay*"
+      ],
+      "js": [
+        "main-world/chat-mark.js",
+        "main-world/asset-dl.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "exclude_matches": [
+        "https://www.youtube.com/live_chat*",
+        "https://www.youtube.com/live_chat_replay*"
+      ],
+      "js": [
+        "common/defaults.js",
+        "content/cfg-mirror.js",
+        "content/redirect.js",
+        "content/asset-bridge.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "exclude_matches": [
+        "https://www.youtube.com/live_chat*",
+        "https://www.youtube.com/live_chat_replay*"
+      ],
+      "js": [
+        "common/defaults.js",
+        "content/util.js",
+        "content/bridge.js",
+        "content/layout.js",
+        "content/screenshot.js",
+        "content/clock.js",
+        "content/viewers.js",
+        "content/like.js",
+        "content/gif.js",
+        "content/mp4-fix.js",
+        "content/clip.js",
+        "content/community-s0.js",
+        "content/hotkeys.js",
+        "content/main.js"
+      ],
+      "css": [
+        "content/layout.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/live_chat*",
+        "https://www.youtube.com/live_chat_replay*"
+      ],
+      "js": [
+        "common/defaults.js",
+        "chat/chat.js",
+        "chat/emoji-panel.js",
+        "content/asset-bridge.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

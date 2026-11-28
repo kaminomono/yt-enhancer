@@ -1,0 +1,17 @@
+# 打包輸出
+*.zip
+*.crx
+*.pem
+*.exe
+build/
+dist/
+*.spec
+__pycache__/
+
+# 本機捷徑
+*.lnk
+
+# 系統檔
+.DS_Store
+Thumbs.db
+desktop.ini

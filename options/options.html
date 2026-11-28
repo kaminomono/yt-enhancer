@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>YouTube 介面增強 設定</title>
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<header>
+  <h1>YouTube 介面增強</h1>
+  <nav id="tabs">
+    <button data-tab="layout" class="active">版面</button>
+    <button data-tab="hotkeys">熱鍵</button>
+    <button data-tab="screenshot">截圖</button>
+    <button data-tab="quality">畫質</button>
+    <button data-tab="live">直播 / DVR</button>
+    <button data-tab="chat">聊天室</button>
+    <button data-tab="channel">頻道 / 社群</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-layout" class="tab active">
+    <label class="row"><input type="checkbox" data-key="enableLayout"> 啟用網頁內滿版</label>
+    <label class="row"><input type="checkbox" data-key="autoFullpage"> 自動進入滿版</label>
+    <div class="indent">
+      <label class="row"><input type="checkbox" data-key="autoOnLive"> 直播中（開播後才進入，待機室不進入）</label>
+      <label class="row"><input type="checkbox" data-key="autoOnArchive"> 直播存檔</label>
+      <label class="row"><input type="checkbox" data-key="autoOnVideo"> 一般影片</label>
+    </div>
+    <label class="row"><input type="checkbox" data-key="chatVisibleDefault"> 進入滿版時預設顯示聊天室</label>
+    <label class="row"><input type="checkbox" data-key="fpLikeButton"> 滿版時在播放器右下角顯示按讚按鈕</label>
+    <label class="row">聊天室寬度 <input type="number" min="5" max="70" step="0.1" data-key="chatWidthRatio"> % 視窗寬度</label>
+    <label class="row">最小寬度 <input type="number" min="0" max="1200" step="10" data-key="chatMinWidth"> px
+      最大寬度 <input type="number" min="0" max="2000" step="10" data-key="chatMaxWidth"> px（0 = 不限制）
+      <button type="button" id="resetChatWidth">還原預設（20%／300／600）</button></label>
+    <p class="hint">實際寬度 = 視窗寬度 × 比例，再限制在最小～最大寬度之間；多螢幕寬度不同時會自動調整。滿版時拖曳聊天室左緣調整，會換算成比例記住。</p>
+    <label class="row"><input type="checkbox" data-key="whitelistEnabled"> 只對白名單頻道自動滿版</label>
+    <textarea data-key="whitelist" rows="6" placeholder="每行一個，例如：&#10;@handle&#10;UCxxxxxxxxxxxxxxxxxxxxxx"></textarea>
+    <p class="hint">手動按熱鍵切換滿版不受白名單限制。</p>
+    <h3>網址轉換</h3>
+    <label class="row"><input type="checkbox" data-key="redirectShorts"> Shorts 網址（/shorts/ID）轉成一般影片頁（/watch?v=ID）</label>
+    <label class="row"><input type="checkbox" data-key="redirectLive"> 直播網址（/live/ID）轉成一般影片頁（/watch?v=ID）</label>
+  </section>
+
+  <section id="tab-hotkeys" class="tab">
+    <p class="hint">點選欄位後按下新按鍵；Backspace / Delete 清除。輸入框中只有 F1–F12 會生效。</p>
+    <label class="row">切換滿版 / 一般顯示 <input class="hotkey" readonly data-key="hkToggleFullpage"></label>
+    <label class="row">顯示 / 隱藏聊天室（滿版時） <input class="hotkey" readonly data-key="hkToggleChat"></label>
+    <label class="row">截圖 <input class="hotkey" readonly data-key="hkScreenshot"></label>
+    <label class="row">開始 / 停止錄製 GIF <input class="hotkey" readonly data-key="hkGif"></label>
+    <label class="row">開始 / 停止錄製 MP4 片段 <input class="hotkey" readonly data-key="hkClip"></label>
+    <p class="hint">真全螢幕請使用 YouTube 原生的 F 鍵。原生的 C 鍵是字幕開關，所以聊天室切換預設改為 H。</p>
+  </section>
+
+  <section id="tab-screenshot" class="tab">
+    <label class="row"><input type="checkbox" data-key="enableScreenshot"> 啟用截圖</label>
+    <label class="row"><input type="checkbox" data-key="ssButton"> 在播放器控制列顯示截圖按鈕</label>
+    <label class="row">輸出方式
+      <select data-key="ssOutput">
+        <option value="file">存檔</option>
+        <option value="clipboard">複製到剪貼簿</option>
+        <option value="both">存檔 + 剪貼簿</option>
+      </select></label>
+    <label class="row">檔案格式
+      <select data-key="ssFormat">
+        <option value="png">PNG</option>
+        <option value="jpg">JPG</option>
+        <option value="webp">WebP</option>
+      </select></label>
+    <label class="row">JPG / WebP 品質 <input type="number" min="0.1" max="1" step="0.01" data-key="ssQuality"></label>
+    <label class="row">存放資料夾 <span class="muted">下載資料夾\</span><input type="text" data-key="ssFolder" placeholder="空白 = 下載資料夾，例如 YouTube"></label>
+    <label class="row">檔名範本 <input type="text" class="wide" data-key="ssTemplate"></label>
+    <p class="hint">可用變數：{date}=yyyyMMdd、{time}=HHmmss、{yyyy} {MM} {dd} {HH} {mm} {ss}、{videoId}、{title}、{channel}、{pos}=播放位置（H-mm-ss）。時間為按下截圖的當下時間；同一秒重複會加 -01、-02。</p>
+    <p class="hint">預覽：<code id="namePreview"></code></p>
+    <label class="row"><input type="checkbox" data-key="ssNotify"> 截圖完成時顯示提示</label>
+    <label class="row"><input type="checkbox" data-key="ssSound"> 截圖完成時播放提示音</label>
+    <label class="row"><input type="checkbox" data-key="ssHideDownloadUi"> 截圖下載時暫停瀏覽器的下載提示</label>
+
+    <h3>GIF 錄製</h3>
+    <label class="row"><input type="checkbox" data-key="enableGif"> 啟用 GIF 錄製（點一下開始、再點一下停止並輸出）</label>
+    <label class="row"><input type="checkbox" data-key="gifButton"> 在播放器控制列顯示 GIF 按鈕</label>
+    <label class="row">尺寸
+      <select data-key="gifMaxEdge">
+        <option value="0">原生解析度</option>
+        <option value="1920">長邊 1920px</option>
+        <option value="1280">長邊 1280px</option>
+        <option value="960">長邊 960px</option>
+        <option value="720">長邊 720px</option>
+        <option value="480">長邊 480px</option>
+        <option value="360">長邊 360px</option>
+      </select></label>
+    <label class="row">幀率
+      <select data-key="gifFps">
+        <option value="10">10 fps</option>
+        <option value="12">12 fps</option>
+        <option value="15">15 fps</option>
+        <option value="20">20 fps</option>
+        <option value="24">24 fps</option>
+        <option value="30">30 fps</option>
+      </select></label>
+    <label class="row">時間上限 <input type="number" min="1" max="120" step="1" data-key="gifMaxSeconds"> 秒（超過自動停止並輸出）</label>
+    <label class="row">輸出格式
+      <select data-key="gifFormat">
+        <option value="gif">GIF（256 色，相容性最好）</option>
+        <option value="apng">APNG（全彩無損，檔案最大）</option>
+        <option value="webp">WebP（全彩，檔案較小）</option>
+      </select></label>
+    <label class="row">擷取畫質
+      <select data-key="gifCapture">
+        <option value="jpeg">一般（JPEG，較快）</option>
+        <option value="lossless">無損（PNG，色彩較準、較吃效能）</option>
+      </select></label>
+    <label class="row">調色盤（僅 GIF）
+      <select data-key="gifPalette">
+        <option value="fixed">固定（用第一幀的顏色，避免背景閃爍）</option>
+        <option value="global">全片取樣（停止後用整段畫面算顏色，換場景較準，輸出較慢）</option>
+        <option value="frame">每幀重算（色彩較準，背景可能閃爍）</option>
+      </select></label>
+    <label class="row">WebP 品質（僅 WebP）
+      <select data-key="gifWebpQuality">
+        <option value="0.8">80（檔案最小）</option>
+        <option value="0.9">90</option>
+        <option value="0.95">95</option>
+        <option value="1">無損（檔案大）</option>
+      </select></label>
+    <p class="hint">長邊上限以影片較長的一邊計算，縱向影片會限制高度、橫向影片限制寬度，比例不變。輸出沿用上方截圖的存放資料夾與檔名範本（時間為開始錄製的當下）。原生解析度的動圖檔案很大、編碼較久：GIF 1080p、15fps、10 秒可能數十 MB，停止後會顯示編碼進度。</p>
+    <p class="hint">APNG 與 WebP 為全彩，只儲存與上一幀不同的範圍，畫面靜止的部分不重複儲存。APNG 副檔名為 .png，瀏覽器會播放動畫，Windows 相片檢視器與部分聊天軟體可能只顯示第一幀；動態比較多的畫面 APNG 會非常大，建議搭配長邊 720px 以下。WebP 無損也會比較大。無損擷取每幀改用 PNG，1080p 時擷取較慢，實際幀率可能低於設定值。</p>
+
+    <h3>MP4 片段錄製</h3>
+    <label class="row"><input type="checkbox" data-key="enableClip"> 啟用 MP4 片段錄製（點一下開始、再點一下停止並輸出）</label>
+    <label class="row"><input type="checkbox" data-key="clipButton"> 在播放器控制列顯示 REC 按鈕</label>
+    <label class="row">影像位元率
+      <select data-key="clipBitrate">
+        <option value="2">2 Mbps（1 分鐘約 15 MB）</option>
+        <option value="4">4 Mbps（1 分鐘約 30 MB）</option>
+        <option value="8">8 Mbps（1 分鐘約 60 MB）</option>
+        <option value="12">12 Mbps（1 分鐘約 90 MB）</option>
+        <option value="16">16 Mbps（1 分鐘約 120 MB）</option>
+        <option value="25">25 Mbps（1 分鐘約 190 MB）</option>
+      </select></label>
+    <label class="row">時間上限 <input type="number" min="0" max="180" step="1" data-key="clipMaxMinutes"> 分鐘（超過自動停止並輸出，0 = 不限制）</label>
+    <label class="row"><input type="checkbox" data-key="clipRemux"> 存檔前轉成一般 MP4（不重新編碼；關閉則保留瀏覽器原始的分段式 MP4，部分播放器可能無法正常播放或位元率顯示 0）</label>
+    <p class="hint">解析度與幀率跟播放中的畫質相同，包含聲音。格式優先 MP4（H.264 + AAC），瀏覽器不支援時自動改錄 WebM。錄製中暫停影片，片段會停在同一畫面；換影片或播放來源中斷時，會直接輸出已錄的部分。輸出沿用上方截圖的存放資料夾與檔名範本（時間為開始錄製的當下）。</p>
+  </section>
+
+  <section id="tab-quality" class="tab">
+    <label class="row"><input type="checkbox" data-key="enableQuality"> 啟用固定畫質</label>
+    <label class="row">畫質 <select data-key="quality" id="qualitySelect"></select></label>
+    <label class="row"><input type="checkbox" data-key="qualityPremium"> 有「Premium 高位元率」時優先選用（需 YouTube Premium 會員）</label>
+    <p class="hint">每部影片載入（及片頭廣告結束）後套用一次，之後手動切換不會被改回。沒有指定畫質時，自動選擇較低的最接近畫質。直播與一般影片共用此設定。</p>
+  </section>
+
+  <section id="tab-live" class="tab">
+    <h3>直播時間</h3>
+    <label class="row"><input type="checkbox" data-key="enableClock"> 顯示目前畫面的實際時刻（直播中 / 直播存檔）</label>
+    <label class="row">時間格式 <input type="text" data-key="clockFormat"></label>
+    <p class="hint">可用：yyyy MM dd HH mm ss ddd（星期）。例：yyyy/MM/dd HH:mm:ss、MM/dd(ddd) HH:mm:ss</p>
+    <h3>觀看人數（僅直播中）</h3>
+    <label class="row"><input type="checkbox" data-key="viewersInBar"> 顯示在控制列時間旁</label>
+    <label class="row"><input type="checkbox" data-key="viewersOverlay"> 常駐顯示在影片角落
+      <select data-key="viewersOverlayPos">
+        <option value="tl">左上</option>
+        <option value="tr">右上</option>
+        <option value="bl">左下</option>
+        <option value="br">右下</option>
+      </select></label>
+    <p class="hint">讀取 YouTube 頁面本身約每 6 秒更新的人數，不會額外發送請求。截圖只擷取影片畫面，不會拍到疊加標籤。</p>
+    <h3>DVR 回放</h3>
+    <label class="row"><input type="checkbox" data-key="enableDvr"> 強制開啟 DVR 回放（含關閉 DVR 的直播；回放上限放寬到 7 天）</label>
+    <p class="hint">變更後需重新整理 YouTube 頁面才會生效。若同時安裝 DVR-chan 等同類使用者腳本，請擇一使用。</p>
+  </section>
+
+  <section id="tab-chat" class="tab">
+    <label class="row"><input type="checkbox" data-key="enableChatCopy"> 點擊聊天訊息中的貼圖複製代碼（:_xxx:）</label>
+    <label class="row">觸發方式
+      <select data-key="chatCopyTrigger">
+        <option value="click">直接點擊</option>
+        <option value="alt">Alt + 點擊</option>
+      </select></label>
+    <label class="row"><input type="checkbox" data-key="chatCopySelection"> 選取文字複製（Ctrl+C）時，將貼圖轉為代碼</label>
+
+    <h3>表情面板</h3>
+    <label class="row"><input type="checkbox" data-key="enableEmojiPanel"> 可調整表情面板高度</label>
+    <label class="row">顯示行數
+      <select data-key="emojiRows">
+        <option value="3">3 行</option>
+        <option value="4">4 行</option>
+        <option value="5">5 行</option>
+        <option value="6">6 行</option>
+        <option value="7">7 行</option>
+      </select></label>
+    <p class="hint">也可以在表情面板右上角的下拉選單調整，兩邊會同步。</p>
+    <label class="row"><input type="checkbox" data-key="enableEmojiHearts"> 加入「愛心 (Hearts)」分類（12 色愛心，插在 YouTube 表情分類前面）</label>
+    <label class="row"><input type="checkbox" data-key="enableEmojiCustom"> 加入自訂符號分類</label>
+    <div class="indent">
+      <label class="row">分類名稱 <input type="text" data-key="emojiCustomName"></label>
+      <label class="row">位置
+        <select data-key="emojiCustomPos">
+          <option value="after">愛心分類後面</option>
+          <option value="before">愛心分類前面</option>
+        </select></label>
+      <label class="row">符號（以空白分隔，每個一個符號）</label>
+      <textarea data-key="emojiCustomSymbols" rows="3"></textarea>
+      <p class="hint">連在一起的符號也會拆成一個一個，例如「★☆」= ★ 與 ☆。修改後開著的聊天室會立即更新。</p>
+    </div>
+  </section>
+
+  <section id="tab-channel" class="tab">
+    <h3>社群貼文</h3>
+    <label class="row"><input type="checkbox" data-key="enableCommunityS0"> 點擊社群貼文圖片時另開分頁顯示原圖（s0）</label>
+    <p class="hint">適用貼文頁與頻道貼文清單；清單頁點圖片會直接開原圖，不進入該篇貼文（要進入貼文請點發佈時間或文字）。原圖為原始格式（JPEG／PNG／GIF），不是 WebP。</p>
+    <label class="row"><input type="checkbox" data-key="enableCommunityDl"> 社群貼文下載器（文字＋圖片打包成 ZIP，含離線 HTML 閱讀器）</label>
+    <div class="indent">
+      <label class="row"><input type="checkbox" data-key="communityDlMain"> 右上角主按鈕（清單頁：⬇ 下載社群貼文／單篇頁：⬇ 下載此貼文）</label>
+      <label class="row"><input type="checkbox" data-key="communityDlSingle"> 每篇貼文右上角的單篇下載小按鈕</label>
+    </div>
+    <p class="hint">適用頻道 /posts、/community、/membership 清單與 /post/ID 單篇。整批下載會自動往下捲動載入全部貼文；ZIP 存到瀏覽器的下載資料夾。</p>
+    <h3>頻道首頁</h3>
+    <label class="row"><input type="checkbox" data-key="enableMembersTab"> 有開啟會員功能的頻道，在分頁列加入「會員影片清單」分頁</label>
+    <p class="hint">點下去另開分頁到該頻道的會員限定影片播放清單（UUMO…）。觀看會員影片仍需已加入該頻道會員。</p>
+    <label class="row"><input type="checkbox" data-key="enableAssetDl"> 頻道標頭下方顯示下載面板（會員徽章、自訂表情、頭像、橫幅）</label>
+    <label class="row"><input type="checkbox" data-key="assetNameHarvest"> 打開表情選單時記住會員表情名稱（下載表情時用來命名檔案）</label>
+    <div class="indent">
+      <label class="row">已記住 <b id="nameCacheCount">0</b> 個表情名稱（上限 5000，超過時刪除最舊的）
+        <button type="button" id="clearNameCache">清除</button></label>
+    </div>
+    <p class="hint">單一會員等級的頻道取不到表情名稱時，檔名會是 Icon_01 之類；先在該頻道任一影片的留言框或直播聊天室打開一次笑臉表情選單，再回頻道頁下載即可。下載的檔案存到瀏覽器的下載資料夾。</p>
+  </section>
+</main>
+
+<footer>
+  <span id="status"></span>
+  <button type="button" id="resetAll">全部還原預設值</button>
+</footer>
+
+<script src="../common/defaults.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
