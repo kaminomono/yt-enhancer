@@ -4,6 +4,20 @@ Chrome / Edge / Brave 用的 YouTube 增強擴充功能（Manifest V3）：網�
 
 完整功能說明請看 [說明書.txt](說明書.txt)。
 
+## 截圖
+
+**直播畫面**：網頁內滿版、控制列的截圖／GIF／REC 按鈕、直播實際時刻與觀看人數、右下角按讚按鈕；聊天室表情面板可調行數並加入愛心分類
+
+![直播畫面](docs/screenshots/live-fullpage.webp)
+
+**頻道下載面板**：頻道標頭下方可下載會員徽章、自訂表情符號、頭像、橫幅；分頁列多出「會員影片清單」
+
+![頻道下載面板](docs/screenshots/channel-asset-download.webp)
+
+**社群貼文下載器**：右上角一鍵下載全部貼文，每篇貼文右上角可單篇下載
+
+![社群貼文下載器](docs/screenshots/community-post-download.png)
+
 ## 安裝 / 更新
 1. 下載本專案（`git clone` 或 GitHub 上的 Code → Download ZIP 後解壓縮）
 2. 開啟擴充功能頁：Chrome `chrome://extensions`／Edge `edge://extensions`／Brave `brave://extensions`
