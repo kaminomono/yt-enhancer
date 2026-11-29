@@ -37,6 +37,9 @@ async function readRgba(s, blob) {
   return s.ctx.getImageData(0, 0, s.w, s.h).data;
 }
 
+// Firefox 版沒有 offscreen document：本檔直接載入背景事件頁，由 background.js 呼叫 YTEOffscreen.handle
+globalThis.YTEOffscreen = { handle: (msg) => handle(msg) };
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || msg.target !== 'yte-offscreen') return;
   handle(msg).then(sendResponse, (err) => sendResponse({ ok: false, error: String(err && err.message || err) }));
@@ -114,6 +117,8 @@ async function addAnimFrame(s, rgba, delay) {
   const blob = s.format === 'webp'
     ? await crop.convertToBlob({ type: 'image/webp', quality: s.webpQuality })
     : await crop.convertToBlob({ type: 'image/png' });
+  // 不支援的格式瀏覽器會改輸出 PNG，組裝出的 WebP 會損毀，直接報錯
+  if (s.format === 'webp' && blob.type !== 'image/webp') throw new Error('此瀏覽器不支援 WebP 編碼，請改用 GIF 或 APNG');
   s.anim.push({ x: r.x, y: r.y, w: r.w, h: r.h, delay, data: new Uint8Array(await blob.arrayBuffer()) });
 }
 

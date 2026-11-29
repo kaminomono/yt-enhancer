@@ -1,6 +1,6 @@
 # YouTube 介面增強（yt-enhancer）v0.5.1
 
-Chrome / Edge / Brave 用的 YouTube 增強擴充功能（Manifest V3）：網頁內滿版、截圖、GIF／APNG／WebP 動圖與 MP4 片段錄製、固定畫質、解鎖 DVR 回放、直播實際時刻與觀看人數、Shorts／Live 網址轉換、聊天室貼圖代碼複製與表情面板、社群貼文／會員徽章／自訂表情下載器等。所有功能都能在設定頁個別開關。
+Chrome / Edge / Brave 與 Firefox 用的 YouTube 增強擴充功能（Manifest V3）：網頁內滿版、截圖、GIF／APNG／WebP 動圖與 MP4 片段錄製、固定畫質、解鎖 DVR 回放、直播實際時刻與觀看人數、Shorts／Live 網址轉換、聊天室貼圖代碼複製與表情面板、社群貼文／會員徽章／自訂表情下載器等。所有功能都能在設定頁個別開關。
 
 完整功能說明請看 [說明書.txt](說明書.txt)。
 
@@ -18,12 +18,24 @@ Chrome / Edge / Brave 用的 YouTube 增強擴充功能（Manifest V3）：網�
 
 ![社群貼文下載器](docs/screenshots/community-post-download.png)
 
-## 安裝 / 更新
+## 安裝 / 更新：Chrome / Edge / Brave
 1. 下載本專案（`git clone` 或 GitHub 上的 Code → Download ZIP 後解壓縮）
 2. 開啟擴充功能頁：Chrome `chrome://extensions`／Edge `edge://extensions`／Brave `brave://extensions`
 3. 開啟右上角「開發人員模式」→「載入未封裝項目」→ 選擇 `yt-enhancer` 資料夾
 4. 更新後：在擴充功能卡片上按「重新載入」（↻），**再重新整理已開啟的 YouTube 分頁**
 5. 點工具列上的擴充圖示可開啟設定頁
+
+## 安裝：Firefox（128 以上）
+Firefox 版與 Chromium 版共用同一份程式碼，只有 manifest 不同（`firefox/manifest.json`）。
+1. 在專案根目錄執行：`powershell -ExecutionPolicy Bypass -File firefox/build.ps1`，會輸出到 `dist/firefox`
+2. 測試：Firefox 開啟 `about:debugging` →「此 Firefox」→「載入暫用附加元件」→ 選 `dist/firefox/manifest.json`
+3. 打包：`cd dist/firefox` 後執行 `web-ext build`（或 `web-ext sign`；AMO 的 JWT 金鑰請勿提交到 repo）
+4. 修改版本號、權限或 content_scripts 時，`manifest.json` 與 `firefox/manifest.json` 兩邊都要改
+
+Firefox 版的差異：
+- 動圖（GIF / APNG / WebP）直接在背景頁編碼（Firefox 沒有 offscreen document）
+- 不支援「暫停瀏覽器下載提示」（Firefox 沒有對應 API，設定開了也不會生效）
+- MP4 片段錄製：Firefox 不支援錄製 MP4，會自動改錄 WebM（VP8 + Opus），存檔前自動補上影片長度
 
 ## 預設熱鍵
 設定頁「熱鍵」分頁可自訂（Backspace / Delete 清除）。
@@ -63,6 +75,7 @@ Chrome / Edge / Brave 用的 YouTube 增強擴充功能（Manifest V3）：網�
 ├─ offscreen/           GIF / 動圖編碼頁面
 ├─ options/             設定頁
 ├─ lib/                 第三方函式庫（gifenc、JSZip）
+├─ firefox/             Firefox 版 manifest 與建置腳本（build.ps1 → dist/firefox）
 ├─ tools/reader-generator/  社群貼文閱讀器產生器（Python）
 └─ 說明書.txt           完整使用說明
 ```

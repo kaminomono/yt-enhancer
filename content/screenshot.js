@@ -56,11 +56,11 @@ YTE.screenshot = (() => {
       if (out === 'file' || out === 'both') {
         try {
           const blob = await toBlob(canvas, MIME[fmt], Number(S().ssQuality) || 0.92);
-          const dataUrl = await blobToDataUrl(blob);
-          const r = await chrome.runtime.sendMessage({
-            type: 'yte-download', dataUrl, name: buildName(v, now), ext: fmt,
+          // Firefox：直接傳 Blob（訊息為 structured clone）；Chromium 只能傳可 JSON 化的 dataURL
+          const r = await chrome.runtime.sendMessage(Object.assign({
+            type: 'yte-download', name: buildName(v, now), ext: fmt,
             folder: S().ssFolder, hideUi: !!S().ssHideDownloadUi
-          });
+          }, YTE.isFirefox ? { blob } : { dataUrl: await blobToDataUrl(blob) }));
           if (!r || !r.ok) throw new Error((r && r.error) || '下載失敗');
           savedName = r.filename;
         } catch (e) { errors.push('存檔失敗：' + e.message); }

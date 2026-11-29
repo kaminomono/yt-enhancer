@@ -101,6 +101,7 @@
         "content/like.js",
         "content/gif.js",
         "content/mp4-fix.js",
+        "content/webm-fix.js",
         "content/clip.js",
         "content/community-s0.js",
         "content/hotkeys.js",

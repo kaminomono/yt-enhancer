@@ -43,10 +43,21 @@ YTE.clip = (() => {
     if (!fmt) { YTE.util.toast('此瀏覽器不支援影片錄製（MediaRecorder）', true); return; }
 
     let stream;
+    let moz = false;
     try {
-      stream = typeof v.captureStream === 'function' ? v.captureStream() : null;
+      if (typeof v.captureStream === 'function') stream = v.captureStream();
+      else if (typeof v.mozCaptureStream === 'function') { stream = v.mozCaptureStream(); moz = true; }   // Firefox
     } catch (e) { stream = null; }
     if (!stream || !stream.getVideoTracks().length) { YTE.util.toast('無法擷取影片畫面', true); return; }
+
+    // Firefox：mozCaptureStream 會把影片聲音導到串流、喇叭變成無聲，用 AudioContext 再播出來
+    let audioCtx = null;
+    if (moz && stream.getAudioTracks().length) {
+      try {
+        audioCtx = new AudioContext();
+        audioCtx.createMediaStreamSource(stream).connect(audioCtx.destination);
+      } catch (e) { audioCtx = null; }
+    }
 
     let recorder;
     try {
@@ -56,12 +67,13 @@ YTE.clip = (() => {
         audioBitsPerSecond: 192000
       });
     } catch (e) {
+      if (audioCtx) audioCtx.close().catch(() => {});
       YTE.util.toast('無法開始錄製：' + e.message, true);
       return;
     }
 
     const r = {
-      recorder, stream, fmt, chunks: [], startAt: performance.now(), stopping: false,
+      recorder, stream, fmt, audioCtx, chunks: [], startAt: performance.now(), stopping: false,
       name: YTE.screenshot.buildName(v, new Date())
     };
     rec = r;
@@ -92,6 +104,7 @@ YTE.clip = (() => {
     const r = rec;
     if (!r || r.stopping) return;
     r.stopping = true;
+    r.stopAt = performance.now();
     r.reason = reason || '';
     clearInterval(r.tick);
     updateButton();
@@ -102,8 +115,10 @@ YTE.clip = (() => {
   async function finish(r) {
     if (r.finished) return;
     r.finished = true;
+    if (!r.stopAt) r.stopAt = performance.now();
     clearInterval(r.tick);
     r.stream.getTracks().forEach((t) => t.stop());
+    if (r.audioCtx) r.audioCtx.close().catch(() => {});
     if (rec === r) rec = null;
     updateButton();
 
@@ -118,14 +133,22 @@ YTE.clip = (() => {
         YTE.util.toast('轉換一般 MP4 失敗，改存原始格式：' + e.message, true);
       }
     }
+    // WebM（Firefox，或 Chromium 不支援 MP4 時）：補上影片長度，播放器才能顯示總長度、拖曳進度條
+    if (r.fmt.ext === 'webm' && YTE.webmfix) {
+      try {
+        const fixed = await YTE.webmfix.setDuration(blob, elapsedSecOf(r) * 1000);
+        if (fixed) blob = fixed;
+      } catch (e) { /* 改存原檔 */ }
+    }
     const url = URL.createObjectURL(blob);
     const mb = (blob.size / 1048576).toFixed(1);
     let saved = '';
     try {
-      const res = await chrome.runtime.sendMessage({
-        type: 'yte-download', dataUrl: url, name: r.name, ext: r.fmt.ext,
+      // Firefox：content 建立的 blob URL 背景頁無法下載，改直接傳 Blob（訊息為 structured clone）
+      const res = await chrome.runtime.sendMessage(Object.assign({
+        type: 'yte-download', name: r.name, ext: r.fmt.ext,
         folder: S().ssFolder, hideUi: !!S().ssHideDownloadUi
-      });
+      }, YTE.isFirefox ? { blob } : { dataUrl: url }));
       if (!res || !res.ok) throw new Error((res && res.error) || '下載失敗');
       saved = res.filename;
     } catch (e) {
@@ -143,7 +166,7 @@ YTE.clip = (() => {
     if (S().ssSound) YTE.util.beep();
   }
 
-  const elapsedSecOf = (r) => (performance.now() - r.startAt) / 1000;
+  const elapsedSecOf = (r) => ((r.stopAt || performance.now()) - r.startAt) / 1000;
 
   function toggle() {
     if (!S().enableClip) return;

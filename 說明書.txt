@@ -9,6 +9,14 @@
 4. 更新後：在擴充功能卡片上按「重新載入」（↻），再重新整理已開啟的 YouTube 分頁
 5. 點工具列上的擴充圖示可開啟設定頁；所有功能都能在設定頁個別開關
 
+【Firefox 版】（Firefox 128 以上）
+1. 在 yt-enhancer 資料夾執行 firefox/build.ps1（右鍵「用 PowerShell 執行」），會產生 dist/firefox
+2. Firefox 開啟 about:debugging →「此 Firefox」→「載入暫用附加元件」→ 選 dist/firefox/manifest.json
+3. 與 Chrome 版的差異：
+   - 不支援「暫停瀏覽器下載提示」
+   - MP4 片段錄製在 Firefox 會改錄 WebM（VP8 + Opus），存檔前自動補上影片長度
+   - 暫用附加元件在 Firefox 關閉後會移除，需重新載入
+
 
 【預設熱鍵】（設定頁「熱鍵」分頁可自訂；Backspace / Delete 清除）
   F2   切換網頁內滿版 / 一般顯示
@@ -81,7 +89,7 @@
 ======================================================================
 - 按一下開始（按鈕變紅、顯示時間），再按一下停止並輸出
 - 解析度、幀率跟播放中的畫質相同，包含聲音
-- 格式：MP4（H.264 + AAC）優先，瀏覽器不支援時自動改錄 WebM（會提示）
+- 格式：MP4（H.264 + AAC）優先，瀏覽器不支援時自動改錄 WebM（會提示；存檔前自動補上影片長度）
 - 存檔前自動轉成一般 MP4（不重新編碼，畫質聲音不變），一般播放器都能正常播放、
   正確顯示位元率；可在設定頁關閉（關閉則保留瀏覽器原始的分段式 MP4）
 - 影像位元率預設 8 Mbps（約 60 MB / 分鐘），可選 2～25 Mbps
@@ -223,3 +231,4 @@ offscreen/              GIF 編碼頁面
 lib/gifenc.js           GIF 編碼函式庫（gifenc，MIT 授權，見 gifenc-LICENSE.md）
 lib/jszip.js            ZIP 函式庫（JSZip，MIT / GPLv3 雙授權，見 jszip-LICENSE.md）
 options/                設定頁
+firefox/                Firefox 版 manifest 與建置腳本（build.ps1 → dist/firefox）

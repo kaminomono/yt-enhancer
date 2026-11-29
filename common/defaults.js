@@ -2,6 +2,11 @@
 // 注意：同一 frame 可能被載入多次，因此不使用頂層 const/let
 var YTE = globalThis.YTE || (globalThis.YTE = {});
 
+// Firefox 版（firefox/manifest.json）與 Chromium 版共用程式碼，少數地方需要分開處理
+YTE.isFirefox = (function () {
+  try { return chrome.runtime.getURL('').indexOf('moz-extension:') === 0; } catch (e) { return false; }
+})();
+
 YTE.DEFAULTS = {
   // ===== 版面（網頁內滿版） =====
   enableLayout: true,
