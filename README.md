@@ -27,7 +27,7 @@ Chrome / Edge / Brave 與 Firefox 用的 YouTube 增強擴充功能（Manifest V
 
 ## 安裝：Firefox（128 以上）
 Firefox 版與 Chromium 版共用同一份程式碼，只有 manifest 不同（`firefox/manifest.json`）。
-1. 在專案根目錄執行：`powershell -ExecutionPolicy Bypass -File firefox/build.ps1`，會輸出到 `dist/firefox`
+1. 雙擊 `firefox/build.bat`（或在 PowerShell 執行 `powershell -ExecutionPolicy Bypass -File firefox/build.ps1`），會輸出到 `dist/firefox`；`dist/firefox` 裡自己放的其他檔案（例如測試輸出）不會被刪除
 2. 測試：Firefox 開啟 `about:debugging` →「此 Firefox」→「載入暫用附加元件」→ 選 `dist/firefox/manifest.json`
 3. 打包：`cd dist/firefox` 後執行 `web-ext build`（或 `web-ext sign`；AMO 的 JWT 金鑰請勿提交到 repo）
 4. 修改版本號、權限或 content_scripts 時，`manifest.json` 與 `firefox/manifest.json` 兩邊都要改
@@ -75,7 +75,7 @@ Firefox 版的差異：
 ├─ offscreen/           GIF / 動圖編碼頁面
 ├─ options/             設定頁
 ├─ lib/                 第三方函式庫（gifenc、JSZip）
-├─ firefox/             Firefox 版 manifest 與建置腳本（build.ps1 → dist/firefox）
+├─ firefox/             Firefox 版 manifest 與建置腳本（build.bat / build.ps1 → dist/firefox）
 ├─ tools/reader-generator/  社群貼文閱讀器產生器（Python）
 └─ 說明書.txt           完整使用說明
 ```

@@ -10,7 +10,7 @@
 5. 點工具列上的擴充圖示可開啟設定頁；所有功能都能在設定頁個別開關
 
 【Firefox 版】（Firefox 128 以上）
-1. 在 yt-enhancer 資料夾執行 firefox/build.ps1（右鍵「用 PowerShell 執行」），會產生 dist/firefox
+1. 雙擊 yt-enhancer 資料夾裡的 firefox/build.bat，會產生 dist/firefox
 2. Firefox 開啟 about:debugging →「此 Firefox」→「載入暫用附加元件」→ 選 dist/firefox/manifest.json
 3. 與 Chrome 版的差異：
    - 不支援「暫停瀏覽器下載提示」
@@ -232,4 +232,4 @@ offscreen/              GIF 編碼頁面
 lib/gifenc.js           GIF 編碼函式庫（gifenc，MIT 授權，見 gifenc-LICENSE.md）
 lib/jszip.js            ZIP 函式庫（JSZip，MIT / GPLv3 雙授權，見 jszip-LICENSE.md）
 options/                設定頁
-firefox/                Firefox 版 manifest 與建置腳本（build.ps1 → dist/firefox）
+firefox/                Firefox 版 manifest 與建置腳本（build.bat / build.ps1 → dist/firefox）
