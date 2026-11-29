@@ -97,7 +97,7 @@ YTE.clip = (() => {
     const vt = stream.getVideoTracks()[0].getSettings();
     const res = vt.width && vt.height ? `${vt.width}×${vt.height}，` : '';
     YTE.util.toast(`開始錄製 ${fmt.ext.toUpperCase()}（${res}${Number(S().clipBitrate) || 8} Mbps）` +
-      (fmt.ext === 'webm' ? '：瀏覽器不支援 MP4，改錄 WebM' : ''));
+      (fmt.ext === 'webm' && !YTE.isFirefox ? '：瀏覽器不支援 MP4，改錄 WebM' : ''));
   }
 
   function stop(reason) {
@@ -138,7 +138,8 @@ YTE.clip = (() => {
       try {
         const fixed = await YTE.webmfix.setDuration(blob, elapsedSecOf(r) * 1000);
         if (fixed) blob = fixed;
-      } catch (e) { /* 改存原檔 */ }
+        else console.warn('[yt-enhancer] WebM 格式無法辨識，未補上影片長度');
+      } catch (e) { console.warn('[yt-enhancer] WebM 補影片長度失敗', e); }
     }
     const url = URL.createObjectURL(blob);
     const mb = (blob.size / 1048576).toFixed(1);
@@ -184,7 +185,7 @@ YTE.clip = (() => {
     if (label && label.textContent !== text) label.textContent = text;
     btn.classList.toggle('recording', !!rec && !rec.stopping);
     btn.classList.toggle('encoding', !!rec && rec.stopping);
-    btn.title = rec ? '停止錄製並輸出' : '錄製 MP4 片段 (' + YTE.hotkeyLabel(S().hkClip) + ')';
+    btn.title = rec ? '停止錄製並輸出' : '錄製 ' + YTE.clipFormatName() + ' 片段 (' + YTE.hotkeyLabel(S().hkClip) + ')';
   }
 
   function ensureButton() {
@@ -196,7 +197,7 @@ YTE.clip = (() => {
     if (!controls) return;
     const btn = document.createElement('button');
     btn.className = 'ytp-button yte-clip-button';
-    btn.setAttribute('aria-label', '錄製 MP4 片段');
+    btn.setAttribute('aria-label', '錄製 ' + YTE.clipFormatName() + ' 片段');
     btn.innerHTML = '<span class="yte-clip-label">REC</span>';
     btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
     // 放在 GIF 按鈕（沒有時為截圖按鈕）右邊

@@ -7,7 +7,7 @@
 </head>
 <body>
 <header>
-  <h1>YouTube 介面增強</h1>
+  <h1>YouTube 介面增強 <small id="version"></small></h1>
   <nav id="tabs">
     <button data-tab="layout" class="active">版面</button>
     <button data-tab="hotkeys">熱鍵</button>
@@ -49,7 +49,7 @@
     <label class="row">顯示 / 隱藏聊天室（滿版時） <input class="hotkey" readonly data-key="hkToggleChat"></label>
     <label class="row">截圖 <input class="hotkey" readonly data-key="hkScreenshot"></label>
     <label class="row">開始 / 停止錄製 GIF <input class="hotkey" readonly data-key="hkGif"></label>
-    <label class="row">開始 / 停止錄製 MP4 片段 <input class="hotkey" readonly data-key="hkClip"></label>
+    <label class="row">開始 / 停止錄製 <span class="clip-fmt">MP4</span> 片段 <input class="hotkey" readonly data-key="hkClip"></label>
     <p class="hint">真全螢幕請使用 YouTube 原生的 F 鍵。原生的 C 鍵是字幕開關，所以聊天室切換預設改為 H。</p>
   </section>
 
@@ -127,8 +127,8 @@
     <p class="hint">長邊上限以影片較長的一邊計算，縱向影片會限制高度、橫向影片限制寬度，比例不變。輸出沿用上方截圖的存放資料夾與檔名範本（時間為開始錄製的當下）。原生解析度的動圖檔案很大、編碼較久：GIF 1080p、15fps、10 秒可能數十 MB，停止後會顯示編碼進度。</p>
     <p class="hint">APNG 與 WebP 為全彩，只儲存與上一幀不同的範圍，畫面靜止的部分不重複儲存。APNG 副檔名為 .png，瀏覽器會播放動畫，Windows 相片檢視器與部分聊天軟體可能只顯示第一幀；動態比較多的畫面 APNG 會非常大，建議搭配長邊 720px 以下。WebP 無損也會比較大。無損擷取每幀改用 PNG，1080p 時擷取較慢，實際幀率可能低於設定值。</p>
 
-    <h3>MP4 片段錄製</h3>
-    <label class="row"><input type="checkbox" data-key="enableClip"> 啟用 MP4 片段錄製（點一下開始、再點一下停止並輸出）</label>
+    <h3><span class="clip-fmt">MP4</span> 片段錄製</h3>
+    <label class="row"><input type="checkbox" data-key="enableClip"> 啟用 <span class="clip-fmt">MP4</span> 片段錄製（點一下開始、再點一下停止並輸出）</label>
     <label class="row"><input type="checkbox" data-key="clipButton"> 在播放器控制列顯示 REC 按鈕</label>
     <label class="row">影像位元率
       <select data-key="clipBitrate">
@@ -140,8 +140,8 @@
         <option value="25">25 Mbps（1 分鐘約 190 MB）</option>
       </select></label>
     <label class="row">時間上限 <input type="number" min="0" max="180" step="1" data-key="clipMaxMinutes"> 分鐘（超過自動停止並輸出，0 = 不限制）</label>
-    <label class="row"><input type="checkbox" data-key="clipRemux"> 存檔前轉成一般 MP4（不重新編碼；關閉則保留瀏覽器原始的分段式 MP4，部分播放器可能無法正常播放或位元率顯示 0）</label>
-    <p class="hint">解析度與幀率跟播放中的畫質相同，包含聲音。格式優先 MP4（H.264 + AAC），瀏覽器不支援時自動改錄 WebM。錄製中暫停影片，片段會停在同一畫面；換影片或播放來源中斷時，會直接輸出已錄的部分。輸出沿用上方截圖的存放資料夾與檔名範本（時間為開始錄製的當下）。</p>
+    <label class="row" id="clipRemuxRow"><input type="checkbox" data-key="clipRemux"> 存檔前轉成一般 MP4（不重新編碼；關閉則保留瀏覽器原始的分段式 MP4，部分播放器可能無法正常播放或位元率顯示 0）</label>
+    <p class="hint">解析度與幀率跟播放中的畫質相同，包含聲音。<span id="clipFmtHint">格式優先 MP4（H.264 + AAC），瀏覽器不支援時自動改錄 WebM。</span>錄製中暫停影片，片段會停在同一畫面；換影片或播放來源中斷時，會直接輸出已錄的部分。輸出沿用上方截圖的存放資料夾與檔名範本（時間為開始錄製的當下）。</p>
   </section>
 
   <section id="tab-quality" class="tab">

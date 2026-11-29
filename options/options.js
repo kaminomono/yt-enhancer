@@ -4,6 +4,16 @@
   const qs = (s) => document.querySelector(s);
   const qsa = (s) => [...document.querySelectorAll(s)];
 
+  // 標題旁的版本號
+  qs('#version').textContent = 'v' + chrome.runtime.getManifest().version;
+
+  // 片段錄製格式：不支援 MP4 的瀏覽器（例如 Firefox）顯示 WebM，並隱藏 MP4 專用選項
+  if (!YTE.clipCanMp4()) {
+    qsa('.clip-fmt').forEach((el) => { el.textContent = 'WebM'; });
+    qs('#clipRemuxRow').style.display = 'none';
+    qs('#clipFmtHint').textContent = '此瀏覽器不支援錄製 MP4，格式為 WebM（VP8 / VP9 + Opus），存檔前會自動補上影片長度。';
+  }
+
   // 畫質選項
   const qSel = qs('#qualitySelect');
   YTE.QUALITY_OPTIONS.forEach(([v, label]) => {

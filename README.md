@@ -1,4 +1,4 @@
-# YouTube 介面增強（yt-enhancer）v0.5.1
+# YouTube 介面增強（yt-enhancer）v0.6.0
 
 Chrome / Edge / Brave 與 Firefox 用的 YouTube 增強擴充功能（Manifest V3）：網頁內滿版、截圖、GIF／APNG／WebP 動圖與 MP4 片段錄製、固定畫質、解鎖 DVR 回放、直播實際時刻與觀看人數、Shorts／Live 網址轉換、聊天室貼圖代碼複製與表情面板、社群貼文／會員徽章／自訂表情下載器等。所有功能都能在設定頁個別開關。
 
@@ -35,7 +35,7 @@ Firefox 版與 Chromium 版共用同一份程式碼，只有 manifest 不同（`
 Firefox 版的差異：
 - 動圖（GIF / APNG / WebP）直接在背景頁編碼（Firefox 沒有 offscreen document）
 - 不支援「暫停瀏覽器下載提示」（Firefox 沒有對應 API，設定開了也不會生效）
-- MP4 片段錄製：Firefox 不支援錄製 MP4，會自動改錄 WebM（VP8 + Opus），存檔前自動補上影片長度
+- 片段錄製：Firefox 不支援錄製 MP4，改錄 WebM（VP8 + Opus），介面顯示為「WebM 片段錄製」，存檔前自動補上影片長度
 
 ## 預設熱鍵
 設定頁「熱鍵」分頁可自訂（Backspace / Delete 清除）。

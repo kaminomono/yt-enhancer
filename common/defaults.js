@@ -7,6 +7,12 @@ YTE.isFirefox = (function () {
   try { return chrome.runtime.getURL('').indexOf('moz-extension:') === 0; } catch (e) { return false; }
 })();
 
+// 片段錄製格式：瀏覽器能錄 MP4 就是 MP4，否則（例如 Firefox）是 WebM；介面文字跟著顯示
+YTE.clipCanMp4 = function () {
+  try { return typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('video/mp4'); } catch (e) { return false; }
+};
+YTE.clipFormatName = function () { return YTE.clipCanMp4() ? 'MP4' : 'WebM'; };
+
 YTE.DEFAULTS = {
   // ===== 版面（網頁內滿版） =====
   enableLayout: true,
