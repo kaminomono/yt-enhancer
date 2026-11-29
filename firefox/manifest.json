@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube 介面增強",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "網頁內滿版、截圖、固定畫質、解鎖 DVR 回放、聊天室貼圖代碼複製、直播時間顯示",
   "permissions": [
     "storage",
@@ -15,6 +15,8 @@
       "lib/gifenc.js",
       "offscreen/anim.js",
       "offscreen/gif.js",
+      "common/defaults.js",
+      "content/webm-fix.js",
       "background.js"
     ]
   },

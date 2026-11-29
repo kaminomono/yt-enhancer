@@ -108,7 +108,20 @@ async function toDownloadUrl(dataUrl, blob) {
   return { url: dataUrl, own: false };
 }
 
-async function handleDownload({ dataUrl, blob, name, ext, folder, hideUi, onDone }) {
+// Firefox：WebM 在背景頁補上影片長度（firefox/manifest.json 另外載入 common/defaults.js、content/webm-fix.js）
+async function fixWebm(blob, durationMs) {
+  if (!globalThis.YTE || !YTE.webmfix) return { blob, warn: '背景頁未載入 webm-fix' };
+  try {
+    const fixed = await YTE.webmfix.setDuration(blob, durationMs);
+    return fixed ? { blob: fixed, warn: '' } : { blob, warn: 'WebM 格式無法辨識' };
+  } catch (e) {
+    return { blob, warn: String(e && e.message || e) };
+  }
+}
+
+async function handleDownload({ dataUrl, blob, durationMs, name, ext, folder, hideUi, onDone }) {
+  let webmWarn = '';
+  if (blob && durationMs > 0 && ext === 'webm') ({ blob, warn: webmWarn } = await fixWebm(blob, durationMs));
   const dir = sanitizeFolder(folder);
   const safeName = sanitizeSegment(name) || 'screenshot';
   const filename = await uniqueName(dir, safeName, ext);
@@ -147,7 +160,7 @@ async function handleDownload({ dataUrl, blob, name, ext, folder, hideUi, onDone
     // 保險逾時；GIF 檔案較大，給較長時間再釋放 blob URL
     setTimeout(() => { chrome.downloads.onChanged.removeListener(listener); done(); }, onDone ? 120000 : 15000);
     if (src.own) revokeTimer = setTimeout(revoke, 10 * 60 * 1000);   // 背景自己建的 blob URL：最晚 10 分鐘釋放
-    return { ok: true, filename };
+    return { ok: true, filename, webmWarn };
   } catch (e) {
     revoke();
     pending.delete(filename);

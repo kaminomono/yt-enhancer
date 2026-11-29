@@ -1,4 +1,4 @@
-# YouTube 介面增強（yt-enhancer）v0.6.0
+# YouTube 介面增強（yt-enhancer）v0.6.1
 
 Chrome / Edge / Brave 與 Firefox 用的 YouTube 增強擴充功能（Manifest V3）：網頁內滿版、截圖、GIF／APNG／WebP 動圖與 MP4 片段錄製、固定畫質、解鎖 DVR 回放、直播實際時刻與觀看人數、Shorts／Live 網址轉換、聊天室貼圖代碼複製與表情面板、社群貼文／會員徽章／自訂表情下載器等。所有功能都能在設定頁個別開關。
 

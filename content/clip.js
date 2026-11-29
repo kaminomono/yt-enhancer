@@ -133,13 +133,16 @@ YTE.clip = (() => {
         YTE.util.toast('轉換一般 MP4 失敗，改存原始格式：' + e.message, true);
       }
     }
-    // WebM（Firefox，或 Chromium 不支援 MP4 時）：補上影片長度，播放器才能顯示總長度、拖曳進度條
-    if (r.fmt.ext === 'webm' && YTE.webmfix) {
+    // WebM：補上影片長度，播放器才能顯示總長度、拖曳進度條
+    //   Chromium：在這裡處理；Firefox：錄到的資料屬於網頁端，內容腳本讀取不可靠，改由背景頁收到 Blob 後處理
+    const durationMs = Math.round(elapsedSecOf(r) * 1000);
+    let webmWarn = '';
+    if (r.fmt.ext === 'webm' && !YTE.isFirefox && YTE.webmfix) {
       try {
-        const fixed = await YTE.webmfix.setDuration(blob, elapsedSecOf(r) * 1000);
+        const fixed = await YTE.webmfix.setDuration(blob, durationMs);
         if (fixed) blob = fixed;
-        else console.warn('[yt-enhancer] WebM 格式無法辨識，未補上影片長度');
-      } catch (e) { console.warn('[yt-enhancer] WebM 補影片長度失敗', e); }
+        else webmWarn = 'WebM 格式無法辨識';
+      } catch (e) { webmWarn = (e && e.message) || String(e); }
     }
     const url = URL.createObjectURL(blob);
     const mb = (blob.size / 1048576).toFixed(1);
@@ -149,9 +152,10 @@ YTE.clip = (() => {
       const res = await chrome.runtime.sendMessage(Object.assign({
         type: 'yte-download', name: r.name, ext: r.fmt.ext,
         folder: S().ssFolder, hideUi: !!S().ssHideDownloadUi
-      }, YTE.isFirefox ? { blob } : { dataUrl: url }));
+      }, YTE.isFirefox ? { blob, durationMs: r.fmt.ext === 'webm' ? durationMs : 0 } : { dataUrl: url }));
       if (!res || !res.ok) throw new Error((res && res.error) || '下載失敗');
       saved = res.filename;
+      if (res.webmWarn) webmWarn = res.webmWarn;
     } catch (e) {
       // 備援：直接以連結下載（只能存到下載資料夾根目錄）
       const a = document.createElement('a');
@@ -163,7 +167,9 @@ YTE.clip = (() => {
       saved = a.download + '（下載資料夾）';
     }
     setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);   // 大檔寫入需要時間，5 分鐘後釋放
-    YTE.util.toast((r.reason ? r.reason + '：' : '') + `已儲存 ${saved}（${fmtTime(elapsedSecOf(r))}，${mb} MB）`);
+    YTE.util.toast((r.reason ? r.reason + '：' : '') + `已儲存 ${saved}（${fmtTime(elapsedSecOf(r))}，${mb} MB）` +
+      (webmWarn ? `；未能補上影片長度：${webmWarn}` : ''), !!webmWarn);
+    if (webmWarn) console.warn('[yt-enhancer] WebM 補影片長度失敗：', webmWarn);
     if (S().ssSound) YTE.util.beep();
   }
 
