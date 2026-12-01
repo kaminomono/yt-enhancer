@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $out  = Join-Path $root 'dist/firefox'
 
-$dirs  = 'chat','common','content','lib','main-world','offscreen','options'
+$dirs  = 'chat','common','content','lib','main-world','offscreen','options','sidepanel'
 $files = 'background.js','LICENSE','manifest.json'
 
 # 只清除本腳本產生的項目；放在 dist/firefox 裡的其他檔案（例如測試輸出）不會被刪除

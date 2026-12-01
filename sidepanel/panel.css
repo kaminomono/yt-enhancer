@@ -1,0 +1,30 @@
+:root { color-scheme: light dark; --accent: #c4302b; --line: #8884; }
+body { font: 13.5px/1.5 "Microsoft JhengHei", "Noto Sans TC", sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+header { padding: 10px 12px 8px; border-bottom: 1px solid var(--line); }
+.top { display: flex; align-items: center; justify-content: space-between; }
+h1 { font-size: 16px; margin: 0 0 6px; }
+select { width: 100%; font: inherit; padding: 3px 4px; }
+#videoMeta { font-size: 12px; margin: 4px 0 6px; word-break: break-all; }
+#videoMeta a { color: inherit; }
+.actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+button { font: inherit; padding: 3px 10px; cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 4px; }
+button.danger { color: #d33; }
+button.icon { border: 0; background: none; font-size: 16px; padding: 0 4px; }
+.check { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; user-select: none; }
+.muted { color: #888; }
+main { flex: 1; overflow: auto; padding: 6px 12px; }
+#marks { list-style: none; margin: 0; padding: 0; }
+#marks li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+#marks .no { width: 2.2em; text-align: right; color: #888; font-size: 12px; flex: none; }
+#marks .time { font: 13px/1.4 Consolas, "Courier New", monospace; flex: none; min-width: 5.6em; text-align: left;
+  border: 0; background: none; color: #3ea6ff; padding: 0 2px; cursor: pointer; }
+#marks .time:hover { text-decoration: underline; }
+#marks .note { flex: 1; min-width: 0; font: inherit; padding: 2px 4px; }
+#marks .del { border: 0; background: none; color: #888; padding: 0 4px; }
+#marks .del:hover { color: #d33; }
+footer { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.spacer { flex: 1; }
+#toast { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); background: #333e; color: #fff; padding: 5px 12px;
+  border-radius: 4px; font-size: 12.5px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+#toast.show { opacity: 1; }

@@ -1,0 +1,309 @@
+// 時間標記側邊欄：查看、編輯備註、跳轉、複製、匯出、刪除
+//   資料來源：chrome.storage.local.tsData（content/timestamp.js 寫入）
+//   自動跟隨目前分頁的影片（向分頁的 content script 詢問 videoId），也可從下拉選單切換到其他影片
+const F = YTE.tsFormat;
+const $ = (id) => document.getElementById(id);
+let data = {};          // tsData
+let settings = null;
+let selected = null;    // 目前顯示的 videoId
+let currentTabVid = null;
+let follow = true;      // 跟隨目前分頁（手動切換到其他影片後暫停，回到同一部影片時恢復）
+const pendingNotes = new Map();   // markId → timer（備註輸入延遲儲存）
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+async function activeTab() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab || null;
+}
+
+// 問目前分頁的 content script 正在看哪部影片
+async function detectCurrentVideo() {
+  const tab = await activeTab();
+  let vid = null;
+  if (tab && tab.id !== undefined) {
+    try {
+      const r = await chrome.tabs.sendMessage(tab.id, { type: 'yte-ts-current' });
+      vid = r && r.videoId ? r.videoId : null;
+    } catch (e) { vid = null; }   // 非 YouTube 分頁
+  }
+  currentTabVid = vid;
+  if (follow && vid && data[vid]) selected = vid;
+  else if (follow && vid && !data[vid]) selected = vid;   // 還沒有紀錄的影片也顯示（空清單）
+  render();
+}
+
+function sortedIds() {
+  return Object.keys(data).sort((a, b) => (data[b].updated || 0) - (data[a].updated || 0));
+}
+
+function renderSelect() {
+  const sel = $('videoSelect');
+  const ids = sortedIds();
+  if (currentTabVid && !data[currentTabVid]) ids.unshift(currentTabVid);
+  if (selected && !ids.includes(selected)) ids.unshift(selected);
+  const opts = ids.map((id) => {
+    const e = data[id];
+    const mark = id === currentTabVid ? '▶ ' : '';
+    const name = e ? (e.title || id) : '（目前分頁的影片，尚無標記）';
+    const n = e ? `（${e.marks.length}）` : '';
+    return { id, text: mark + name + n };
+  });
+  const sig = JSON.stringify(opts) + selected;
+  if (sel.dataset.sig === sig) return;
+  sel.dataset.sig = sig;
+  sel.innerHTML = '';
+  if (!opts.length) {
+    const o = document.createElement('option');
+    o.textContent = '（沒有紀錄）';
+    sel.appendChild(o);
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  for (const { id, text } of opts) {
+    const o = document.createElement('option');
+    o.value = id;
+    o.textContent = text;
+    sel.appendChild(o);
+  }
+  if (selected) sel.value = selected;
+}
+
+function renderMeta(e) {
+  const meta = $('videoMeta');
+  meta.textContent = '';
+  if (!selected) return;
+  const a = document.createElement('a');
+  a.href = (e && e.url) || 'https://www.youtube.com/watch?v=' + selected;
+  a.target = '_blank';
+  a.textContent = selected;
+  meta.append(e && e.author ? e.author + '　' : '', a);
+  if (e && e.start) meta.append('　開播 ' + F.dateText(Date.parse(e.start)));
+}
+
+function renderMarks(e) {
+  const list = $('marks');
+  const marks = (e && e.marks) || [];
+  $('empty').style.display = marks.length ? 'none' : '';
+  const sig = marks.map((m) => m.id + '@' + m.t).join(',') + '|' + (settings.tsUtawaku ? 1 : 0);
+  if (list.dataset.sig === sig && list.dataset.vid === selected) {
+    // 結構沒變：只更新不在輸入中的備註
+    list.querySelectorAll('li').forEach((li) => {
+      const m = marks.find((x) => x.id === li.dataset.id);
+      const input = li.querySelector('.note');
+      if (m && document.activeElement !== input && !pendingNotes.has(m.id) && input.value !== (m.note || '')) input.value = m.note || '';
+    });
+    return;
+  }
+  list.dataset.sig = sig;
+  list.dataset.vid = selected || '';
+  list.innerHTML = '';
+  marks.forEach((m, i) => {
+    const li = document.createElement('li');
+    li.dataset.id = m.id;
+    const no = document.createElement('span');
+    no.className = 'no';
+    no.textContent = (i + 1) + '.';
+    const time = document.createElement('button');
+    time.className = 'time';
+    time.textContent = F.comment(m.t, false);
+    time.title = '跳到這個時間點\nFFmpeg：' + F.ffmpeg(m.t) + '\n秒數：' + F.seconds(m.t) + '　Twitch：' + F.twitch(m.t) +
+      (m.wall ? '\n實際時刻：' + F.dateText(m.wall) : '');
+    time.addEventListener('click', () => seek(m));
+    const note = document.createElement('input');
+    note.className = 'note';
+    note.type = 'text';
+    note.placeholder = settings.tsUtawaku ? '歌名' : '備註';
+    note.value = m.note || '';
+    note.addEventListener('input', () => queueNote(m.id, note.value));
+    note.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && !ev.isComposing) {   // Enter 跳到下一筆的備註
+        const next = li.nextElementSibling && li.nextElementSibling.querySelector('.note');
+        if (next) next.focus(); else note.blur();
+      }
+    });
+    note.addEventListener('blur', () => flushNote(m.id, note.value));
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '✕';
+    del.title = '刪除這筆';
+    del.addEventListener('click', () => deleteMark(m.id));
+    li.append(no, time, note, del);
+    list.appendChild(li);
+  });
+}
+
+function render() {
+  if (!settings) return;
+  if (!selected) {
+    const ids = sortedIds();
+    selected = currentTabVid || ids[0] || null;
+  }
+  renderSelect();
+  const e = selected ? data[selected] : null;
+  renderMeta(e);
+  renderMarks(e);
+  $('chkUtawaku').checked = !!settings.tsUtawaku;
+  $('hkLabel').textContent = YTE.hotkeyLabel(settings.hkTimestamp) || 'Z';
+  const has = !!(e && e.marks.length);
+  $('btnCopy').disabled = !has;
+  $('btnExport').disabled = !has;
+  $('btnDeleteVideo').disabled = !e;
+  $('btnExportAll').disabled = !Object.keys(data).length;
+  $('btnClearAll').disabled = !Object.keys(data).length;
+}
+
+// ===== 寫入 =====
+async function update(mutator) {
+  const { tsData = {} } = await chrome.storage.local.get('tsData');
+  if (mutator(tsData) === false) return;
+  await chrome.storage.local.set({ tsData });
+}
+
+function queueNote(id, value) {
+  clearTimeout(pendingNotes.get(id));
+  pendingNotes.set(id, setTimeout(() => flushNote(id, value), 500));
+}
+
+async function flushNote(id, value) {
+  clearTimeout(pendingNotes.get(id));
+  pendingNotes.delete(id);
+  const vid = selected;
+  await update((d) => {
+    const e = d[vid];
+    const m = e && e.marks.find((x) => x.id === id);
+    if (!m || m.note === value) return false;
+    m.note = value;
+    e.updated = Date.now();
+  });
+}
+
+async function deleteMark(id) {
+  const vid = selected;
+  await update((d) => {
+    const e = d[vid];
+    if (!e) return false;
+    e.marks = e.marks.filter((x) => x.id !== id);
+    e.updated = Date.now();
+  });
+}
+
+// ===== 動作 =====
+async function seek(m) {
+  const vid = selected;
+  const tab = await activeTab();
+  if (tab && currentTabVid === vid) {
+    try {
+      const r = await chrome.tabs.sendMessage(tab.id, { type: 'yte-ts-seek', videoId: vid, t: m.t });
+      if (r && r.ok) return;
+    } catch (e) { /* 改開新分頁 */ }
+  }
+  chrome.tabs.create({ url: 'https://www.youtube.com/watch?v=' + vid + '&t=' + F.seconds(m.t) + 's' });
+}
+
+async function record() {
+  const tab = await activeTab();
+  if (!tab || !currentTabVid) { toast('目前分頁不是 YouTube 影片'); return; }
+  try {
+    const r = await chrome.tabs.sendMessage(tab.id, { type: 'yte-ts-record' });
+    if (!r || !r.ok) toast('記錄失敗');
+  } catch (e) { toast('記錄失敗：請重新整理 YouTube 分頁'); }
+  follow = true;
+  selected = currentTabVid;
+}
+
+async function copyComment() {
+  const e = data[selected];
+  if (!e || !e.marks.length) return;
+  await navigator.clipboard.writeText(F.commentText(e, {
+    utawaku: settings.tsUtawaku, formatted: settings.tsUtaFormatted, padLeft: settings.tsUtaPadLeft
+  }));
+  toast('已複製 ' + e.marks.length + ' 筆' + (settings.tsUtawaku ? '（歌回格式）' : ''));
+}
+
+function download(text, name) {
+  const url = URL.createObjectURL(new Blob(['﻿' + text.replace(/\n/g, '\r\n')], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+const stamp = () => {
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+};
+const safe = (s) => String(s).replace(/[\\/:*?"<>|\r\n\t]+/g, '_').trim().slice(0, 80);
+
+function exportOne() {
+  const e = data[selected];
+  if (!e) return;
+  download(F.exportText([e]), `時間標記_${safe(e.title || e.videoId)}_${e.videoId}.txt`);
+}
+
+function exportAll() {
+  const ids = sortedIds();
+  if (!ids.length) return;
+  download(F.exportText(ids.map((id) => data[id])), `時間標記_全部_${stamp()}.txt`);
+}
+
+async function deleteVideo() {
+  const e = data[selected];
+  if (!e || !confirm(`刪除「${e.title || e.videoId}」的 ${e.marks.length} 筆時間標記？`)) return;
+  const vid = selected;
+  await update((d) => { delete d[vid]; });
+  selected = currentTabVid;
+}
+
+async function clearAll() {
+  const n = Object.keys(data).length;
+  if (!n || !confirm(`刪除全部 ${n} 部影片的時間標記？此動作無法復原。`)) return;
+  await chrome.storage.local.set({ tsData: {} });
+  selected = currentTabVid;
+}
+
+// ===== 初始化 =====
+(async () => {
+  settings = await YTE.loadSettings();
+  ({ tsData: data = {} } = await chrome.storage.local.get('tsData'));
+
+  $('videoSelect').addEventListener('change', (ev) => {
+    selected = ev.target.value;
+    follow = selected === currentTabVid;
+    render();
+  });
+  $('btnRecord').addEventListener('click', record);
+  $('btnCopy').addEventListener('click', copyComment);
+  $('btnExport').addEventListener('click', exportOne);
+  $('btnExportAll').addEventListener('click', exportAll);
+  $('btnDeleteVideo').addEventListener('click', deleteVideo);
+  $('btnClearAll').addEventListener('click', clearAll);
+  $('btnOptions').addEventListener('click', () => chrome.runtime.openOptionsPage());
+  $('chkUtawaku').addEventListener('change', (ev) => chrome.storage.local.set({ tsUtawaku: ev.target.checked }));
+
+  chrome.storage.onChanged.addListener(async (changes, area) => {
+    if (area !== 'local') return;
+    if (changes.tsData) {
+      data = changes.tsData.newValue || {};
+      // 新增標記時跟著切到那部影片
+      if (follow && currentTabVid && data[currentTabVid]) selected = currentTabVid;
+    }
+    if (Object.keys(changes).some((k) => k !== 'tsData' && k !== 'emojiNameCache')) settings = await YTE.loadSettings();
+    render();
+  });
+  chrome.tabs.onActivated.addListener(() => { follow = true; detectCurrentVideo(); });
+  chrome.tabs.onUpdated.addListener((id, info, tab) => { if (tab.active && (info.url || info.status === 'complete')) detectCurrentVideo(); });
+  chrome.windows.onFocusChanged.addListener(() => detectCurrentVideo());
+  render();
+  detectCurrentVideo();
+})();

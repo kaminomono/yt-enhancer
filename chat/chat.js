@@ -79,7 +79,7 @@
   if (window.top === window) return;   // 彈出視窗沒有上層播放器
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    const map = [['hkScreenshot', 'screenshot'], ['hkGif', 'gif'], ['hkClip', 'clip'],['hkToggleFullpage', 'toggleFullpage'], ['hkToggleChat', 'toggleChat']];
+    const map = [['hkScreenshot', 'screenshot'], ['hkGif', 'gif'], ['hkClip', 'clip'], ['hkTimestamp', 'timestamp'],['hkToggleFullpage', 'toggleFullpage'], ['hkToggleChat', 'toggleChat']];
     const hit = map.find(([k]) => YTE.hotkeyMatches(e, S[k]));
     if (!hit) return;
     const t = e.target;

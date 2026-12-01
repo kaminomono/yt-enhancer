@@ -7,15 +7,17 @@ YTE.hotkeys = (() => {
     toggleChat: () => YTE.layout.toggleChat(),
     screenshot: () => YTE.screenshot.take(),
     gif: () => YTE.gif.toggle(),
-    clip: () => YTE.clip.toggle()
+    clip: () => YTE.clip.toggle(),
+    timestamp: () => YTE.timestamp.record()
   };
 
   // 各動作所屬模組的開關
   const enabled = (action) => (action === 'screenshot' ? S().enableScreenshot
-    : action === 'gif' ? S().enableGif : action === 'clip' ? S().enableClip : S().enableLayout);
+    : action === 'gif' ? S().enableGif : action === 'clip' ? S().enableClip
+    : action === 'timestamp' ? S().enableTimestamp : S().enableLayout);
 
   function findAction(e) {
-    const map = [['hkScreenshot', 'screenshot'], ['hkGif', 'gif'], ['hkClip', 'clip'], ['hkToggleFullpage', 'toggleFullpage'], ['hkToggleChat', 'toggleChat']];
+    const map = [['hkScreenshot', 'screenshot'], ['hkGif', 'gif'], ['hkClip', 'clip'], ['hkTimestamp', 'timestamp'], ['hkToggleFullpage', 'toggleFullpage'], ['hkToggleChat', 'toggleChat']];
     for (const [key, action] of map) {
       if (YTE.hotkeyMatches(e, S()[key])) return action;
     }

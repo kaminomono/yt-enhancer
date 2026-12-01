@@ -6,6 +6,8 @@
 
   chrome.storage.onChanged.addListener(async (changes, area) => {
     if (area !== 'local') return;
+    // 時間標記資料、表情名稱快取不是設定：記錄標記或打備註時不重新套用各功能
+    if (Object.keys(changes).every((k) => k === 'tsData' || k === 'emojiNameCache')) return;
     YTE.settings = await YTE.loadSettings();
     YTE.layout.onSettings();
     YTE.screenshot.onSettings();
@@ -13,6 +15,7 @@
     YTE.viewers.onSettings();
     YTE.gif.onSettings();
     YTE.clip.onSettings();
+    YTE.timestamp.onSettings();
     YTE.communityS0.update();
   });
 

@@ -12,6 +12,7 @@
     <button data-tab="layout" class="active">版面</button>
     <button data-tab="hotkeys">熱鍵</button>
     <button data-tab="screenshot">截圖</button>
+    <button data-tab="timestamp">時間標記</button>
     <button data-tab="quality">畫質</button>
     <button data-tab="live">直播 / DVR</button>
     <button data-tab="chat">聊天室</button>
@@ -50,6 +51,7 @@
     <label class="row">截圖 <input class="hotkey" readonly data-key="hkScreenshot"></label>
     <label class="row">開始 / 停止錄製 GIF <input class="hotkey" readonly data-key="hkGif"></label>
     <label class="row">開始 / 停止錄製 <span class="clip-fmt">MP4</span> 片段 <input class="hotkey" readonly data-key="hkClip"></label>
+    <label class="row">記錄時間標記 <input class="hotkey" readonly data-key="hkTimestamp"></label>
     <p class="hint">真全螢幕請使用 YouTube 原生的 F 鍵。原生的 C 鍵是字幕開關，所以聊天室切換預設改為 H。</p>
   </section>
 
@@ -142,6 +144,18 @@
     <label class="row">時間上限 <input type="number" min="0" max="180" step="1" data-key="clipMaxMinutes"> 分鐘（超過自動停止並輸出，0 = 不限制）</label>
     <label class="row" id="clipRemuxRow"><input type="checkbox" data-key="clipRemux"> 存檔前轉成一般 MP4（不重新編碼；關閉則保留瀏覽器原始的分段式 MP4，部分播放器可能無法正常播放或位元率顯示 0）</label>
     <p class="hint">解析度與幀率跟播放中的畫質相同，包含聲音。<span id="clipFmtHint">格式優先 MP4（H.264 + AAC），瀏覽器不支援時自動改錄 WebM。</span>錄製中暫停影片，片段會停在同一畫面；換影片或播放來源中斷時，會直接輸出已錄的部分。輸出沿用上方截圖的存放資料夾與檔名範本（時間為開始錄製的當下）。</p>
+  </section>
+
+  <section id="tab-timestamp" class="tab">
+    <label class="row"><input type="checkbox" data-key="enableTimestamp"> 啟用時間標記</label>
+    <label class="row indent"><input type="checkbox" data-key="tsButton"> 播放器控制列顯示「標記」按鈕</label>
+    <label class="row indent">記錄時往前提前 <input type="number" min="0" max="60" step="1" data-key="tsLead"> 秒（補按下熱鍵的反應時間，0 = 不提前）</label>
+    <h3>歌回模式</h3>
+    <label class="row"><input type="checkbox" data-key="tsUtawaku"> 啟用歌回模式（側邊欄「複製留言格式」改成「時間 / 歌名」，也可以在側邊欄直接切換）</label>
+    <label class="row indent"><input type="checkbox" data-key="tsUtaFormatted"> 時間固定為 hh:mm:ss</label>
+    <label class="row indent"><input type="checkbox" data-key="tsUtaPadLeft"> 在左側補空白對齊（預設右側；固定 hh:mm:ss 時不需要補空白）</label>
+    <p class="hint">記錄方式：在 YouTube 影片頁按頁面熱鍵（預設 Z，可在「熱鍵」分頁修改）、瀏覽器全域快速鍵 Alt+Shift+Z、播放器的「標記」按鈕，或側邊欄的「＋ 記錄」。點工具列的擴充圖示（或 Alt+Shift+X）開啟側邊欄，可查看清單、輸入備註或歌名、點時間跳轉、複製留言格式、匯出 txt（FFmpeg｜留言｜秒數｜Twitch｜備註 四種格式）。全域快速鍵可在 chrome://extensions/shortcuts（Firefox：about:addons → 齒輪 → 管理擴充套件快速鍵）修改。</p>
+    <p class="hint">直播中記錄的時間是「已直播時長」（目前畫面的實際時刻 − 開播時間），對應之後直播存檔的時間；DVR 往回拉時也會跟著正確。一般影片與直播存檔為播放位置。最多保留 300 部影片的紀錄，超過時刪除最久沒更新的。</p>
   </section>
 
   <section id="tab-quality" class="tab">

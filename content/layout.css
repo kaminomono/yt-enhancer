@@ -147,3 +147,7 @@ html[data-yte-s0] ytd-backstage-image-renderer #image-container { cursor: pointe
 }
 #yte-toast.yte-show { opacity: 1; }
 #yte-toast.yte-error { background: rgba(180, 30, 30, .85); }
+
+/* 時間標記按鈕（content/timestamp.js） */
+.yte-ts-button { display: inline-flex !important; align-items: center; justify-content: center; width: auto !important; min-width: 40px; padding: 0 6px !important; }
+.yte-ts-button .yte-ts-label { font: bold 13px/1 "Roboto", "Microsoft JhengHei", sans-serif; color: #fff; white-space: nowrap; }

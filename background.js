@@ -1,4 +1,4 @@
-// Service worker：截圖下載（子資料夾、同秒重複加 -01、-02）、工具列按鈕開啟設定頁
+// Service worker：截圖下載（子資料夾、同秒重複加 -01、-02）、工具列按鈕開啟時間標記側邊欄（設定頁在右鍵選單）
 //                 GIF 錄製：轉送到 offscreen document 編碼（GIF / APNG / WebP），完成後下載
 // Firefox 版（firefox/manifest.json）：以事件頁執行，沒有 chrome.offscreen；
 //   背景頁本身有 DOM，lib/gifenc.js、offscreen/anim.js、offscreen/gif.js 直接載入同一頁，編碼改為直接呼叫
@@ -6,7 +6,24 @@
 const pending = new Set();   // 尚未出現在下載紀錄中的檔名，避免連拍時撞名
 const HAS_OFFSCREEN = !!(chrome.offscreen && chrome.runtime.getContexts);
 
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+// 工具列按鈕 → 時間標記側邊欄
+//   Chrome：sidePanel（openPanelOnActionClick；快速鍵 _execute_action 也會開啟）
+//   Firefox：sidebar_action（工具列按鈕切換；快速鍵 _execute_sidebar_action）
+if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+} else if (globalThis.browser && browser.sidebarAction) {
+  chrome.action.onClicked.addListener(() => browser.sidebarAction.toggle());
+} else {
+  chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+}
+
+// 瀏覽器全域快速鍵：記錄時間標記（轉送給目前分頁的 content script）
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command !== 'record-timestamp') return;
+  const t = tab || (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+  if (!t || t.id === undefined) return;
+  try { await chrome.tabs.sendMessage(t.id, { type: 'yte-ts-record' }); } catch (e) { /* 非 YouTube 分頁 */ }
+});
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;

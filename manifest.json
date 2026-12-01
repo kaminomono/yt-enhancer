@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "YouTube 介面增強",
-  "version": "0.6.1",
-  "description": "網頁內滿版、截圖、固定畫質、解鎖 DVR 回放、聊天室貼圖代碼複製、直播時間顯示",
+  "version": "0.7.0",
+  "description": "網頁內滿版、截圖、動圖 / 片段錄製、時間標記、固定畫質、解鎖 DVR 回放、聊天室貼圖代碼複製、直播時間顯示",
   "permissions": [
     "storage",
     "downloads",
     "downloads.ui",
-    "offscreen"
+    "offscreen",
+    "sidePanel"
   ],
   "host_permissions": [
     "https://www.youtube.com/*"
@@ -16,7 +17,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "YouTube 介面增強 設定"
+    "default_title": "YouTube 介面增強：時間標記（右鍵 → 選項 可開設定頁）"
   },
   "options_page": "options/options.html",
   "content_scripts": [
@@ -103,6 +104,8 @@
         "content/mp4-fix.js",
         "content/webm-fix.js",
         "content/clip.js",
+        "common/ts-format.js",
+        "content/timestamp.js",
         "content/community-s0.js",
         "content/hotkeys.js",
         "content/main.js"
@@ -126,5 +129,22 @@
       "run_at": "document_idle",
       "all_frames": true
     }
-  ]
+  ],
+  "side_panel": {
+    "default_path": "sidepanel/panel.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+X"
+      },
+      "description": "開啟時間標記側邊欄"
+    },
+    "record-timestamp": {
+      "suggested_key": {
+        "default": "Alt+Shift+Z"
+      },
+      "description": "記錄時間標記"
+    }
+  }
 }

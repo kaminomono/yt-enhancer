@@ -34,6 +34,7 @@ YTE.DEFAULTS = {
   hkScreenshot: 'F4',
   hkGif: 'F8',
   hkClip: 'F9',
+  hkTimestamp: 'KeyZ',       // 記錄時間標記（另有瀏覽器全域快速鍵 Alt+Shift+Z）
 
   // ===== 截圖 =====
   enableScreenshot: true,
@@ -64,6 +65,13 @@ YTE.DEFAULTS = {
   clipBitrate: 8,            // 影像位元率 Mbps
   clipMaxMinutes: 10,        // 超過自動停止並輸出，0 = 不限制
   clipRemux: true,           // 存檔前把分段式 MP4 轉成一般 MP4（不重新編碼）
+  // 時間標記（清單在瀏覽器側邊欄）
+  enableTimestamp: true,
+  tsButton: true,            // 播放器控制列顯示「標記」按鈕
+  tsLead: 0,                 // 記錄時往前提前的秒數（反應時間）
+  tsUtawaku: false,          // 歌回模式：複製時用「時間 / 歌名」格式
+  tsUtaFormatted: false,     // 歌回模式固定 hh:mm:ss
+  tsUtaPadLeft: false,       // 歌回模式在左側補空白（預設右側）
 
   // ===== 畫質 =====
   enableQuality: true,
