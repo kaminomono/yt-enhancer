@@ -99,11 +99,25 @@ Firefox 版的差異：
 - 變更「解鎖 DVR 回放」設定後需重新整理 YouTube 頁面；若同時安裝 DVR-chan 等同類使用者腳本，請擇一使用
 - 社群圖片開原圖、會員影片清單分頁、聊天室表情面板、社群貼文下載器、會員徽章等下載器已內建；若原本有使用對應的油猴腳本，請在 Tampermonkey 停用，避免重複執行
 - 截圖／錄影存到下載資料夾最上層而不是指定子資料夾時，代表瀏覽器下載功能失敗、改用了備援方式，歡迎回報
-- 時間標記功能參考「影片時間標記抓取器」v1.2.9 的功能重新撰寫，未沿用其原始碼與音效檔
 
 ## 授權
 本專案以 [MIT](LICENSE) 授權釋出。
 
 內含第三方函式庫：
 - [gifenc](https://github.com/mattdesl/gifenc)：MIT，見 [lib/gifenc-LICENSE.md](lib/gifenc-LICENSE.md)
-- [JSZip](https://github.com/Stuk/jszip)：MIT / GPLv3 雙授權，見 [lib/jszip-LICENSE.md](lib/jszip-LICENSE.md)
+- [JSZip](https://github.com/Stuk/jszip)：MIT / GPLv3 雙授權，見 [lib/jszip-LICENSE.md](lib/jszip-LICENSE.md)（本專案採用其 MIT 授權）
+
+## 參考來源與致謝
+以下功能參考了其他專案的功能構想或做法，程式碼皆為本專案重新撰寫，未沿用原專案的原始碼、圖示或音效檔：
+
+| 功能 | 參考來源 | 原專案授權 |
+|---|---|---|
+| 截圖 | [Screenshot YouTube](https://github.com/FutureMillennium/Screenshot-YouTube)（Zdeněk Gromnica aka FutureMillennium） | 未標示 |
+| 解鎖 DVR 回放 | [DVR-chan（原 YTBetter）](https://greasyfork.org/scripts/459535)（copyMister） | MIT |
+| Premium 高位元率優先 | [YouTube HD Premium](https://greasyfork.org/scripts/498145)（ElectroKnight22） | MIT |
+| Shorts／Live 網址轉換 | [Youtube shorts redirect](https://greasyfork.org/scripts/439993)（Fuim） | GPLv2 |
+| 社群圖片開原圖（s0） | CZX Fuckerman 的社群圖片開原圖使用者腳本 | GPL |
+| 直播實際時刻 | Youtube Live Clock 使用者腳本 | — |
+| 時間標記 | 影片時間標記抓取器 v1.2.9（作者與發布來源不明） | 未標示 |
+
+由作者自己的使用者腳本改寫整合：社群貼文下載器、會員影片清單分頁、聊天室表情面板、會員徽章／自訂表情／頭像／橫幅下載器；其中會員徽章等下載器的原腳本共同作者另有 kkom kbro（MIT）。

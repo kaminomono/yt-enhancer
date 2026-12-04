@@ -1,4 +1,8 @@
 // 會員徽章／自訂表情符號／頭像／橫幅下載器 — 由油猴腳本「YouTube會員徽章/自訂表情符號/頭像/橫幅下載器」v1.2.1 改寫
+//   來源：「YouTube 會員徽章及自訂表情符號圖標下載器」https://greasyfork.org/scripts/511962
+//     Copyright (c) 2024 kkom kbro — MIT License
+//     Modifications Copyright (c) 2026 kaminomono — MIT License
+//     MIT 授權條款全文見專案根目錄 LICENSE（條款相同）
 //   MAIN world（需要攔截頁面的 fetch 記錄 youtubei 回應、讀元件資料），頂層 document_start ＋ 聊天室框架
 //   頻道首頁標頭下方加入下載面板：會員徽章 ZIP、自訂表情 ZIP、頭像、橫幅（輸出與檔名和油猴版相同，存到下載資料夾）
 //   表情名稱快取：在影片留言框或直播聊天室打開表情選單時記住名稱（上限 5000 筆）
