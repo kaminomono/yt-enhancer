@@ -116,8 +116,8 @@ Firefox 版的差異：
 | 解鎖 DVR 回放 | [DVR-chan（原 YTBetter）](https://greasyfork.org/scripts/459535)（copyMister） | MIT |
 | Premium 高位元率優先 | [YouTube HD Premium](https://greasyfork.org/scripts/498145)（ElectroKnight22） | MIT |
 | Shorts／Live 網址轉換 | [Youtube shorts redirect](https://greasyfork.org/scripts/439993)（Fuim） | GPLv2 |
-| 社群圖片開原圖（s0） | CZX Fuckerman 的社群圖片開原圖使用者腳本 | GPL |
-| 直播實際時刻 | Youtube Live Clock 使用者腳本 | — |
+| 社群圖片開原圖（s0） | [Youtube community post click to view full size image](https://greasyfork.org/scripts/452960)（CZX Fuckerman） | GPL |
+| 直播實際時刻 | [Youtube Live Clock](https://greasyfork.org/scripts/453367)（DerekHuang） | 未標示 |
 | 時間標記 | 影片時間標記抓取器 v1.2.9（作者與發布來源不明） | 未標示 |
 
 以下功能沿用並修改了其他專案的原始碼，保留原作者的版權宣告：
