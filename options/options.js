@@ -7,6 +7,33 @@
   // 標題旁的版本號
   qs('#version').textContent = 'v' + chrome.runtime.getManifest().version;
 
+  // ===== 更新 =====
+  const CUR = chrome.runtime.getManifest().version;
+  const verNewer = (a, b) => {
+    const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; }
+    return false;
+  };
+  async function showUpdBanner() {
+    const { updateInfo, updateCheck = true } = await chrome.storage.local.get(['updateInfo', 'updateCheck']);
+    const newer = updateCheck && updateInfo && verNewer(updateInfo.latest, CUR);
+    qs('#updBanner').hidden = !newer;
+    if (newer) qs('#updBannerVer').textContent = `v${updateInfo.latest}（目前 v${CUR}）`;
+  }
+  showUpdBanner();
+  chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && (c.updateInfo || c.updateCheck)) showUpdBanner(); });
+  qs('#updNow').addEventListener('click', async () => {
+    const e = qs('#updState');
+    e.className = '';
+    e.textContent = '檢查中…';
+    const r = await chrome.runtime.sendMessage({ type: 'yte-update-check', force: true })
+      .catch((err) => ({ ok: false, error: err.message }));
+    if (!r || !r.ok) { e.className = 'bad'; e.textContent = (r && r.error) || '檢查失敗'; return; }
+    e.textContent = r.newer ? `有新版本 v${r.latest}（目前 v${r.current}）：請執行「更新.bat」` : `已是最新版本（v${r.current}）`;
+  });
+  qs('#updReload').addEventListener('click', () => chrome.runtime.reload());
+  qs('#updLog').addEventListener('click', () => chrome.tabs.create({ url: 'https://github.com/kaminomono/yt-enhancer/releases' }));
+
   // 片段錄製格式：不支援 MP4 的瀏覽器（例如 Firefox）顯示 WebM，並隱藏 MP4 專用選項
   if (!YTE.clipCanMp4()) {
     qsa('.clip-fmt').forEach((el) => { el.textContent = 'WebM'; });
@@ -28,6 +55,9 @@
     qsa('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
     qsa('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + b.dataset.tab));
   }));
+  // 網址 #分頁名稱 直接開啟該分頁（例如側邊欄的新版本提示 → #update）
+  const hashTab = location.hash.slice(1) && qs(`#tabs button[data-tab="${CSS.escape(location.hash.slice(1))}"]`);
+  if (hashTab) hashTab.click();
 
   let status;
   const saved = () => {

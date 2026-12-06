@@ -289,6 +289,20 @@ async function clearAll() {
   $('btnDeleteVideo').addEventListener('click', deleteVideo);
   $('btnClearAll').addEventListener('click', clearAll);
   $('btnOptions').addEventListener('click', () => chrome.runtime.openOptionsPage());
+
+  // 新版本提示（background 每 6 小時檢查，結果存在 updateInfo）
+  const showUpd = async () => {
+    const { updateInfo, updateCheck = true } = await chrome.storage.local.get(['updateInfo', 'updateCheck']);
+    const cur = chrome.runtime.getManifest().version;
+    const x = String(updateInfo && updateInfo.latest).split('.').map(Number), y = cur.split('.').map(Number);
+    let newer = false;
+    for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) { newer = d > 0; break; } }
+    $('updBanner').hidden = !(updateCheck && updateInfo && newer);
+    if (!$('updBanner').hidden) $('updVer').textContent = 'v' + updateInfo.latest;
+  };
+  showUpd();
+  chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && (c.updateInfo || c.updateCheck)) showUpd(); });
+  $('btnUpd').addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('options/options.html#update') }));
   $('chkUtawaku').addEventListener('change', (ev) => chrome.storage.local.set({ tsUtawaku: ev.target.checked }));
 
   chrome.storage.onChanged.addListener(async (changes, area) => {

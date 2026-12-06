@@ -1,5 +1,5 @@
 ﻿YouTube 介面增強（yt-enhancer）說明書
-版本：0.7.0
+版本：0.8.0
 ======================================================================
 
 【安裝 / 更新】
@@ -9,6 +9,17 @@
 4. 更新後：在擴充功能卡片上按「重新載入」（↻），再重新整理已開啟的 YouTube 分頁
 5. 點工具列上的擴充圖示開啟「時間標記」側邊欄；設定頁：在擴充圖示上按右鍵 →「選項」
    （或側邊欄右上角 ⚙）；所有功能都能在設定頁個別開關
+
+【更新】
+- 有新版本時，工具列擴充圖示顯示「NEW」，設定頁與側邊欄上方出現「⬆ 有新版本」
+  （每 6 小時檢查一次 GitHub；設定頁「更新」分頁可關閉或按「立即檢查」；只提示，不會自動下載）
+- 雙擊資料夾裡的「更新.bat」：
+    用 git clone 下載的資料夾 → 執行 git pull
+    下載 ZIP 解壓縮的資料夾 → 下載最新 ZIP 覆蓋程式檔
+    有建置過 Firefox 版（dist/firefox）時一併重新建置
+- 完成後在設定頁「更新」分頁按「重新載入擴充功能」（或 chrome://extensions 按 ↻），
+  再重新整理 YouTube 分頁；設定與時間標記都會保留
+- 更新失敗時，也可以到 https://github.com/kaminomono/yt-enhancer 手動下載 ZIP 覆蓋
 
 【Firefox 版】（Firefox 128 以上）
 1. 雙擊 yt-enhancer 資料夾裡的 firefox/build.bat，會產生 dist/firefox
@@ -265,3 +276,4 @@ lib/gifenc.js           GIF 編碼函式庫（gifenc，MIT 授權，見 gifenc-L
 lib/jszip.js            ZIP 函式庫（JSZip，MIT / GPLv3 雙授權，見 jszip-LICENSE.md）
 options/                設定頁
 firefox/                Firefox 版 manifest 與建置腳本（build.bat / build.ps1 → dist/firefox）
+更新.bat                一鍵更新到 GitHub 最新版本（tools/update.ps1）

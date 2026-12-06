@@ -8,6 +8,7 @@
 <body>
 <header>
   <h1>YouTube 介面增強 <small id="version"></small></h1>
+  <div id="updBanner" hidden>⬆ 有新版本 <b id="updBannerVer"></b>：執行擴充功能資料夾裡的「更新.bat」，完成後到「更新」分頁按「重新載入擴充功能」</div>
   <nav id="tabs">
     <button data-tab="layout" class="active">版面</button>
     <button data-tab="hotkeys">熱鍵</button>
@@ -17,6 +18,7 @@
     <button data-tab="live">直播 / DVR</button>
     <button data-tab="chat">聊天室</button>
     <button data-tab="channel">頻道 / 社群</button>
+    <button data-tab="update">更新</button>
   </nav>
 </header>
 
@@ -240,6 +242,20 @@
         <button type="button" id="clearNameCache">清除</button></label>
     </div>
     <p class="hint">單一會員等級的頻道取不到表情名稱時，檔名會是 Icon_01 之類；先在該頻道任一影片的留言框或直播聊天室打開一次笑臉表情選單，再回頻道頁下載即可。下載的檔案存到瀏覽器的下載資料夾。</p>
+  </section>
+
+  <section id="tab-update" class="tab">
+    <label class="row"><input type="checkbox" data-key="updateCheck"> 每 6 小時檢查 GitHub 上是否有新版本（有新版本時工具列圖示顯示 NEW；只提示，不會自動安裝）</label>
+    <div class="row">
+      <button type="button" id="updNow">立即檢查</button>
+      <button type="button" id="updReload">重新載入擴充功能</button>
+      <button type="button" id="updLog">查看更新內容</button>
+      <span id="updState"></span>
+    </div>
+    <h3>更新方式</h3>
+    <p class="hint">1. 雙擊擴充功能資料夾裡的「更新.bat」：用 git clone 下載的資料夾會執行 git pull；下載 ZIP 解壓縮的資料夾會自動下載最新版覆蓋程式檔。有建置過 Firefox 版（dist/firefox）時會一併重新建置。</p>
+    <p class="hint">2. 完成後按上方「重新載入擴充功能」（或到 chrome://extensions 在本擴充功能卡片上按 ↻；Firefox：about:debugging →「此 Firefox」→「重新載入」），再重新整理已開啟的 YouTube 分頁。</p>
+    <p class="hint">設定與時間標記存在瀏覽器裡，更新後都會保留。瀏覽器擴充功能無法直接執行資料夾裡的程式，所以需要手動雙擊「更新.bat」。</p>
   </section>
 </main>
 

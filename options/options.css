@@ -20,3 +20,6 @@ input.hotkey:focus { outline: 2px solid var(--accent); }
 textarea { width: 100%; max-width: 480px; box-sizing: border-box; }
 footer { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 24px; background: Canvas; border-top: 1px solid #8884; }
 #status { color: #2a8; }
+#updBanner { margin: 0 0 8px; padding: 6px 10px; border-radius: 4px; background: #1976d2; color: #fff; font-size: 13px; }
+#updState { margin-left: 8px; }
+#updState.bad { color: #d33; }

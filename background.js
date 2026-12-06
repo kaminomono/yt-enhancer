@@ -25,8 +25,64 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   try { await chrome.tabs.sendMessage(t.id, { type: 'yte-ts-record' }); } catch (e) { /* 非 YouTube 分頁 */ }
 });
 
+// ===== 新版本檢查 =====
+// 讀 GitHub 上 main 分支的 manifest.json 比對版本號；只提示（工具列圖示 NEW、設定頁、側邊欄），不會自動下載或安裝
+// 更新方式：執行擴充功能資料夾裡的 更新.bat（tools/update.ps1），再重新載入擴充功能
+const UPDATE_MANIFEST = 'https://raw.githubusercontent.com/kaminomono/yt-enhancer/main/manifest.json';
+
+function verCmp(a, b) {
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0);
+    if (d) return d > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+async function updateBadge() {
+  const { updateInfo, updateCheck = true } = await chrome.storage.local.get(['updateInfo', 'updateCheck']);
+  const newer = updateCheck && updateInfo && verCmp(updateInfo.latest, chrome.runtime.getManifest().version) > 0;
+  try {
+    await chrome.action.setBadgeText({ text: newer ? 'NEW' : '' });
+    if (newer) await chrome.action.setBadgeBackgroundColor({ color: '#1976d2' });
+    const base = (chrome.runtime.getManifest().action || {}).default_title || 'YouTube 介面增強';
+    await chrome.action.setTitle({ title: newer ? `有新版本 v${updateInfo.latest}（設定頁「更新」分頁）\n${base}` : base });
+  } catch (e) { /* ignore */ }
+}
+
+async function checkUpdate(force = false) {
+  const { updateCheck = true } = await chrome.storage.local.get('updateCheck');
+  const current = chrome.runtime.getManifest().version;
+  if (!force && !updateCheck) return { ok: false, current, error: '已關閉檢查更新' };
+  try {
+    const r = await fetch(UPDATE_MANIFEST, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const latest = String((await r.json()).version || '');
+    if (!/^\d+(\.\d+)*$/.test(latest)) throw new Error('版本號格式不正確');
+    const info = { latest, checkedAt: Date.now() };
+    await chrome.storage.local.set({ updateInfo: info });
+    await updateBadge();
+    return { ok: true, current, ...info, newer: verCmp(latest, current) > 0 };
+  } catch (e) {
+    return { ok: false, current, error: '無法連線 GitHub：' + e.message };
+  }
+}
+
+chrome.alarms.get('updateCheck').then((a) => {
+  if (!a) chrome.alarms.create('updateCheck', { delayInMinutes: 1, periodInMinutes: 360 });
+});
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'updateCheck') checkUpdate(); });
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.updateCheck) updateBadge();
+});
+updateBadge();   // 瀏覽器重新啟動、擴充功能重新載入後恢復圖示提示
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
+  if (msg.type === 'yte-update-check') {
+    checkUpdate(!!msg.force).then(sendResponse);
+    return true;
+  }
   let p = null;
   if (msg.type === 'yte-download') p = handleDownload(msg);
   else if (msg.type === 'yte-gif') p = handleGif(msg);

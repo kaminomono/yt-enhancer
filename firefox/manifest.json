@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "YouTube 介面增強",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "網頁內滿版、截圖、動圖 / 片段錄製、時間標記、固定畫質、解鎖 DVR 回放、聊天室貼圖代碼複製、直播時間顯示",
   "permissions": [
     "storage",
+    "alarms",
     "downloads"
   ],
   "host_permissions": [

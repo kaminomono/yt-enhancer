@@ -1,4 +1,4 @@
-# YouTube 介面增強（yt-enhancer）v0.7.0
+# YouTube 介面增強（yt-enhancer）v0.8.0
 
 Chrome / Edge / Brave 與 Firefox 用的 YouTube 增強擴充功能（Manifest V3）：網頁內滿版、截圖、GIF／APNG／WebP 動圖與 MP4 片段錄製、固定畫質、解鎖 DVR 回放、直播實際時刻與觀看人數、時間標記（側邊欄清單、歌回模式）、Shorts／Live 網址轉換、聊天室貼圖代碼複製與表情面板、社群貼文／會員徽章／自訂表情下載器等。所有功能都能在設定頁個別開關。
 
@@ -24,12 +24,24 @@ Chrome / Edge / Brave 與 Firefox 用的 YouTube 增強擴充功能（Manifest V
 
 <sub>畫面擷取自頻道 [赤井はあと](https://www.youtube.com/channel/UC1CfXB_kRs3C-zaeTG3oGyg)</sub>
 
-## 安裝 / 更新：Chrome / Edge / Brave
+## 安裝：Chrome / Edge / Brave
 1. 下載本專案（`git clone` 或 GitHub 上的 Code → Download ZIP 後解壓縮）
 2. 開啟擴充功能頁：Chrome `chrome://extensions`／Edge `edge://extensions`／Brave `brave://extensions`
 3. 開啟右上角「開發人員模式」→「載入未封裝項目」→ 選擇 `yt-enhancer` 資料夾
 4. 更新後：在擴充功能卡片上按「重新載入」（↻），**再重新整理已開啟的 YouTube 分頁**
 5. 點工具列上的擴充圖示開啟時間標記側邊欄；設定頁在擴充圖示的右鍵選單「選項」
+
+## 更新
+有新版本時，工具列擴充圖示會顯示 **NEW**，設定頁與側邊欄上方也會出現「⬆ 有新版本」提示（每 6 小時檢查一次 GitHub，可在設定頁「更新」分頁關閉或立即檢查；只提示，不會自動安裝）。
+
+1. 雙擊擴充功能資料夾裡的 **`更新.bat`**
+   - 用 `git clone` 下載的資料夾：自動執行 `git pull`
+   - 下載 ZIP 解壓縮的資料夾：自動下載最新 ZIP 覆蓋程式檔
+   - 有建置過 Firefox 版（`dist/firefox`）時會一併重新建置
+2. 完成後在設定頁「更新」分頁按「重新載入擴充功能」，或到 `chrome://extensions` 按 ↻（Firefox：`about:debugging` →「此 Firefox」→「重新載入」）
+3. 重新整理已開啟的 YouTube 分頁
+
+設定與時間標記存在瀏覽器裡，更新後都會保留。
 
 ## 安裝：Firefox（128 以上）
 Firefox 版與 Chromium 版共用同一份程式碼，只有 manifest 不同（`firefox/manifest.json`）。
@@ -88,7 +100,9 @@ Firefox 版的差異：
 ├─ options/             設定頁
 ├─ lib/                 第三方函式庫（gifenc、JSZip）
 ├─ firefox/             Firefox 版 manifest 與建置腳本（build.bat / build.ps1 → dist/firefox）
+├─ tools/update.ps1     一鍵更新腳本（由根目錄的 更新.bat 呼叫）
 ├─ tools/reader-generator/  社群貼文閱讀器產生器（Python）
+├─ 更新.bat             一鍵更新到 GitHub 最新版本
 └─ 說明書.txt           完整使用說明
 ```
 

@@ -36,6 +36,9 @@ YTE.DEFAULTS = {
   hkClip: 'F9',
   hkTimestamp: 'KeyZ',       // 記錄時間標記（另有瀏覽器全域快速鍵 Alt+Shift+Z）
 
+  // ===== 更新 =====
+  updateCheck: true,         // 每 6 小時檢查 GitHub 上是否有新版本，有的話在工具列圖示與設定頁提示（只提示，不會自動安裝）
+
   // ===== 截圖 =====
   enableScreenshot: true,
   ssButton: true,                           // 播放器控制列顯示截圖按鈕
