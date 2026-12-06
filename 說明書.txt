@@ -193,7 +193,7 @@
   「全部 / 👑 會員 / 非會員」篩選）
 - ZIP 存到瀏覽器的下載資料夾
 - 主按鈕、單篇小按鈕可在設定頁分別關閉
-- 配套的「YouTube社群貼文閱讀器產生器」（exe / py）可搭配使用
+- 配套的「YouTube社群貼文閱讀器產生器」（exe / py）可搭配使用：https://github.com/kaminomono/yt-community-reader/releases
 
 【會員徽章／自訂表情／頭像／橫幅下載器】
 - 頻道首頁標頭下方的下載面板：

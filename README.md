@@ -101,19 +101,12 @@ Firefox 版的差異：
 ├─ lib/                 第三方函式庫（gifenc、JSZip）
 ├─ firefox/             Firefox 版 manifest 與建置腳本（build.bat / build.ps1 → dist/firefox）
 ├─ tools/update.ps1     一鍵更新腳本（由根目錄的 更新.bat 呼叫）
-├─ tools/reader-generator/  社群貼文閱讀器產生器（Python）
 ├─ 更新.bat             一鍵更新到 GitHub 最新版本
 └─ 說明書.txt           完整使用說明
 ```
 
 ## 社群貼文閱讀器產生器
-`tools/reader-generator/` 是配套的桌面小工具：選擇已解壓的「頻道名稱/」資料夾（內含 post001、post002…），在上一層產生 `頻道名稱_閱讀器.html` 離線閱讀器（側欄、搜尋、新舊排序、深淺色、點圖放大、會員篩選）。
-
-- **直接使用**：到 [Releases](../../releases) 下載 `YouTube社群貼文閱讀器產生器.exe`（Windows）
-- **用 Python 執行**：`python tools/reader-generator/build_reader_gui.py`（需 Python 3.9+，內建 tkinter 即可，無其他相依套件）
-- **自行打包 exe**：安裝 `pyinstaller` 後執行 `tools/reader-generator/打包exe.bat`
-
-詳細說明見 [YouTube社群貼文閱讀器產生器-說明.txt](tools/reader-generator/YouTube社群貼文閱讀器產生器-說明.txt)。
+配套的桌面小工具已獨立成專案 [yt-community-reader](https://github.com/kaminomono/yt-community-reader)：選擇已解壓的「頻道名稱/」資料夾（內含 post001、post002…），在上一層產生 `頻道名稱_閱讀器.html` 離線閱讀器（側欄、搜尋、新舊排序、深淺色、點圖放大、會員篩選）。exe 請到該專案的 [Releases](https://github.com/kaminomono/yt-community-reader/releases) 下載。
 
 ## 注意事項
 - 變更「解鎖 DVR 回放」設定後需重新整理 YouTube 頁面；若同時安裝 DVR-chan 等同類使用者腳本，請擇一使用
