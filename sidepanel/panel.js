@@ -1,4 +1,5 @@
-// 時間標記側邊欄：查看、編輯備註、跳轉、複製、匯出、刪除
+// 時間標記側邊欄：查看、編輯備註、跳轉、調整時間點、複製、匯出、刪除
+//   調整時間點：◀ ▶ 每次 ±1 秒（Shift+點 ±5 秒），調整後跳到新時間點；雙擊時間可直接輸入
 //   資料來源：chrome.storage.local.tsData（content/timestamp.js 寫入）
 //   自動跟隨目前分頁的影片（向分頁的 content script 詢問 videoId），也可從下拉選單切換到其他影片
 const F = YTE.tsFormat;
@@ -116,7 +117,25 @@ function renderMarks(e) {
     time.textContent = F.comment(m.t, false);
     time.title = '跳到這個時間點\nFFmpeg：' + F.ffmpeg(m.t) + '\n秒數：' + F.seconds(m.t) + '　Twitch：' + F.twitch(m.t) +
       (m.wall ? '\n實際時刻：' + F.dateText(m.wall) : '');
-    time.addEventListener('click', () => seek(m));
+    // 單擊跳轉、雙擊編輯（單擊延遲執行，雙擊時取消，避免先跳轉一次）
+    let clickTimer = null;
+    time.addEventListener('click', () => {
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => seek(m), 250);
+    });
+    time.addEventListener('dblclick', () => {
+      clearTimeout(clickTimer);
+      editTime(time, m);
+    });
+    time.title += '\n單擊：跳到這個時間點　雙擊：輸入新的時間';
+    const nudgeBtn = (dir) => {
+      const b = document.createElement('button');
+      b.className = 'nudge';
+      b.textContent = dir < 0 ? '◀' : '▶';
+      b.title = (dir < 0 ? '往前' : '往後') + ' 1 秒（Shift+點：5 秒）';
+      b.addEventListener('click', (ev) => nudgeMark(m.id, dir * (ev.shiftKey ? 5 : 1)));
+      return b;
+    };
     const note = document.createElement('input');
     note.className = 'note';
     note.type = 'text';
@@ -135,7 +154,7 @@ function renderMarks(e) {
     del.textContent = '✕';
     del.title = '刪除這筆';
     del.addEventListener('click', () => deleteMark(m.id));
-    li.append(no, time, note, del);
+    li.append(no, nudgeBtn(-1), time, nudgeBtn(1), note, del);
     list.appendChild(li);
   });
 }
@@ -183,6 +202,57 @@ async function flushNote(id, value) {
     m.note = value;
     e.updated = Date.now();
   });
+}
+
+// 調整時間點：改 t（實際時刻 wall 同步位移）、重新排序，並跳到新時間點確認
+async function setMarkTime(id, newT) {
+  const vid = selected;
+  let target = null;
+  await update((d) => {
+    const e = d[vid];
+    const m = e && e.marks.find((x) => x.id === id);
+    if (!m) return false;
+    const t = Math.max(0, Math.round(newT * 1000) / 1000);
+    if (t === m.t) return false;
+    if (m.wall) m.wall = Math.round(m.wall + (t - m.t) * 1000);
+    m.t = t;
+    e.marks.sort((a, b) => a.t - b.t);
+    e.updated = Date.now();
+    target = m;
+  });
+  if (target) seek(target);
+}
+
+function nudgeMark(id, delta) {
+  const e = data[selected];
+  const m = e && e.marks.find((x) => x.id === id);
+  if (m) setMarkTime(id, m.t + delta);
+}
+
+// 雙擊時間 → 輸入框（Enter / 離開儲存，Esc 取消）
+function editTime(btn, m) {
+  const input = document.createElement('input');
+  input.className = 'time-edit';
+  input.value = F.comment(m.t, false);
+  input.title = '可輸入 12:34、1:02:03、754（秒）、12m34s';
+  let done = false;
+  const finish = (save) => {
+    if (done) return;
+    done = true;
+    const t = save ? F.parse(input.value) : null;
+    if (save && t === null) toast('時間格式不正確：' + input.value);
+    input.replaceWith(btn);
+    if (t !== null) setMarkTime(m.id, t);
+  };
+  input.addEventListener('keydown', (ev) => {
+    if (ev.isComposing) return;
+    if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
+  });
+  input.addEventListener('blur', () => finish(true));
+  btn.replaceWith(input);
+  input.focus();
+  input.select();
 }
 
 async function deleteMark(id) {

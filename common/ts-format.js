@@ -4,6 +4,7 @@
 //   seconds：754（網址 &t=754s 用）
 //   twitch ：12m34s、1h2m3s
 //   歌回模式：留言格式補空白到 8 字元（預設補右側）＋「 / 」＋備註（歌名）
+//   parse  ：側邊欄手動輸入時間 → 秒數（12:34、1:02:03、754、754.5、12m34s、1h2m3s、00:12:34.567）
 YTE.tsFormat = (() => {
   const p2 = (n) => String(n).padStart(2, '0');
 
@@ -80,5 +81,20 @@ YTE.tsFormat = (() => {
     return head + '\n\n' + blocks.join('\n\n' + '-'.repeat(40) + '\n\n') + '\n';
   }
 
-  return { ffmpeg, comment, seconds, twitch, utawaku, commentText, exportText, dateText };
+  // 手動輸入的時間 → 秒數；無法解析回傳 null
+  function parse(text) {
+    const v = String(text || '').trim().toLowerCase().replace(/：/g, ':').replace(/\s+/g, '');
+    if (!v) return null;
+    let m = v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?$/);   // 1h2m3s、12m34s、754s
+    if (m && (m[1] || m[2] || m[3])) return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+    m = v.match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/);                  // 1:02:03、12:34、00:12:34.567
+    if (m) {
+      if (+m[3] >= 60 || (m[1] !== undefined && +m[2] >= 60)) return null;
+      return (+m[1] || 0) * 3600 + (+m[2]) * 60 + (+m[3]);
+    }
+    if (/^\d+(?:\.\d+)?$/.test(v)) return +v;                              // 754、754.5
+    return null;
+  }
+
+  return { ffmpeg, comment, seconds, twitch, utawaku, commentText, exportText, dateText, parse };
 })();

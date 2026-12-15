@@ -20,6 +20,9 @@ main { flex: 1; overflow: auto; padding: 6px 12px; }
 #marks .time { font: 13px/1.4 Consolas, "Courier New", monospace; flex: none; min-width: 5.6em; text-align: left;
   border: 0; background: none; color: #3ea6ff; padding: 0 2px; cursor: pointer; }
 #marks .time:hover { text-decoration: underline; }
+#marks .nudge { border: 0; background: none; color: #888; padding: 0 1px; font-size: 10px; cursor: pointer; flex: none; }
+#marks .nudge:hover { color: #3ea6ff; }
+#marks .time-edit { font: 13px/1.4 Consolas, "Courier New", monospace; width: 5.6em; flex: none; padding: 0 2px; }
 #marks .note { flex: 1; min-width: 0; font: inherit; padding: 2px 4px; }
 #marks .del { border: 0; background: none; color: #888; padding: 0 4px; }
 #marks .del:hover { color: #d33; }
