@@ -91,12 +91,24 @@ YTE.layout = (() => {
     if (sig === lastSig) return;
     lastSig = sig;
 
-    if (on) ensureResizer();
+    if (on) { ensureResizer(); closeMastheadPopups(); }
     root.classList.toggle('yte-fp', on);
     root.classList.toggle('yte-fp-nochat', !showChat);
     root.style.setProperty('--yte-chat-w', w + 'px');
     if (on) window.scrollTo(0, 0);
     fireResize();
+  }
+
+  // 進入滿版前關閉頂端列開出來的通知 / 帳號選單，避免離開滿版後又冒出來。
+  // 用「點選單外面」關閉（YouTube 的選單點外面就會關），不用 Esc 以免觸發滿版熱鍵。
+  function closeMastheadPopups() {
+    const open = [...document.querySelectorAll('ytd-popup-container tp-yt-iron-dropdown')]
+      .some((d) => d.querySelector('ytd-multi-page-menu-renderer') && d.style.display !== 'none' && !d.hasAttribute('aria-hidden'));
+    if (!open) return;
+    const t = document.documentElement;
+    for (const type of ['mousedown', 'mouseup', 'click']) {
+      t.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, view: window }));
+    }
   }
 
   function enter() {

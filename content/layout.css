@@ -2,6 +2,9 @@
 html.yte-fp, html.yte-fp body { overflow: hidden !important; }
 html.yte-fp #masthead-container,
 html.yte-fp ytd-app > #masthead { display: none !important; }
+/* 頂端列（已隱藏）開出來的通知 / 帳號選單掛在 ytd-popup-container，z-index 比播放器高，
+   滿版前沒關掉會卡在最上層；滿版期間一律隱藏 */
+html.yte-fp ytd-popup-container tp-yt-iron-dropdown:has(ytd-multi-page-menu-renderer) { display: none !important; }
 
 /* 推薦影片、頻道資訊等位於較高的疊層，z-index 無法蓋過；
    改為整個觀看頁隱形，只讓播放器與聊天室可見（visibility 可由子元素覆寫） */
