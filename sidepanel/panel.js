@@ -115,7 +115,7 @@ function renderMarks(e) {
     const time = document.createElement('button');
     time.className = 'time';
     time.textContent = F.comment(m.t, false);
-    time.title = '跳到這個時間點\nFFmpeg：' + F.ffmpeg(m.t) + '\n秒數：' + F.seconds(m.t) + '　Twitch：' + F.twitch(m.t) +
+    time.title = '跳到這個時間點\nFFmpeg：' + F.ffmpeg(m.t) + '\n秒數：' + F.seconds(m.t) +
       (m.wall ? '\n實際時刻：' + F.dateText(m.wall) : '');
     // 單擊跳轉、雙擊編輯（單擊延遲執行，雙擊時取消，避免先跳轉一次）
     let clickTimer = null;
