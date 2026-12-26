@@ -2,7 +2,8 @@
 //   觸發：頁面熱鍵（預設 Z）、瀏覽器全域快速鍵 Alt+Shift+Z（background 轉送）、控制列「標記」按鈕、側邊欄「記錄」按鈕
 //   時間基準：一般影片 / 直播存檔 = 播放位置；直播中 = 已直播時長（目前畫面實際時刻 − 開播時間，對得上之後的存檔）
 //   資料存 chrome.storage.local.tsData：{ [videoId]: { videoId, title, author, url, isLive, start, created, updated,
-//                                                    marks: [{ id, t（秒）, wall（實際時刻 ms，可為 null）, note }] } }
+//                                                    marks: [{ id, t（秒）, wall（實際時刻 ms，可為 null）, note,
+//                                                              end（終點秒數，可省略；與 t 同基準，由側邊欄設定）}] } }
 //   清單、備註、複製、匯出在 Chrome 側邊欄（sidepanel/）
 YTE.timestamp = (() => {
   const S = () => YTE.settings;
@@ -111,6 +112,14 @@ YTE.timestamp = (() => {
     if (msg.type === 'yte-ts-current') {
       sendResponse({ videoId: YTE.util.isWatchPage() ? YTE.util.videoIdFromUrl() : null });
       return;
+    }
+    // 側邊欄「以目前播放位置設為終點」：回傳目前時間點（與起點同基準，直播中為已直播時長；不套用 tsLead）
+    if (msg.type === 'yte-ts-point') {
+      const vid = YTE.util.isWatchPage() ? YTE.util.videoIdFromUrl() : null;
+      if (!vid || vid !== msg.videoId) { sendResponse({ ok: false, videoId: vid }); return; }
+      currentPoint().then((p) => sendResponse(p ? { ok: true, videoId: vid, t: Math.round(p.t * 1000) / 1000 } : { ok: false, videoId: vid }),
+        () => sendResponse({ ok: false, videoId: vid }));
+      return true;
     }
     if (msg.type === 'yte-ts-record') {
       record().then(() => sendResponse({ ok: true }), (e) => sendResponse({ ok: false, error: String(e) }));

@@ -15,7 +15,7 @@ button.icon { border: 0; background: none; font-size: 16px; padding: 0 4px; }
 .muted { color: #888; }
 main { flex: 1; overflow: auto; padding: 6px 12px; }
 #marks { list-style: none; margin: 0; padding: 0; }
-#marks li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+#marks li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
 #marks .no { width: 2.2em; text-align: right; color: #888; font-size: 12px; flex: none; }
 #marks .time { font: 13px/1.4 Consolas, "Courier New", monospace; flex: none; min-width: 5.6em; text-align: left;
   border: 0; background: none; color: #3ea6ff; padding: 0 2px; cursor: pointer; }
@@ -23,8 +23,16 @@ main { flex: 1; overflow: auto; padding: 6px 12px; }
 #marks .nudge { border: 0; background: none; color: #888; padding: 0 1px; font-size: 10px; cursor: pointer; flex: none; }
 #marks .nudge:hover { color: #3ea6ff; }
 #marks .time-edit { font: 13px/1.4 Consolas, "Courier New", monospace; width: 5.6em; flex: none; padding: 0 2px; }
-#marks .note { flex: 1; min-width: 0; font: inherit; padding: 2px 4px; }
-#marks .del { border: 0; background: none; color: #888; padding: 0 4px; }
+#marks .note { flex: 0 0 calc(100% - 2.2em - 6px); margin-left: calc(2.2em + 6px); min-width: 0; box-sizing: border-box; font: inherit; padding: 2px 4px; }
+#marks .sep { color: #888; flex: none; }
+#marks .end { font: 13px/1.4 Consolas, "Courier New", monospace; flex: none; min-width: 4.2em; text-align: left;
+  border: 0; background: none; color: #3ea6ff; padding: 0 2px; cursor: pointer; }
+#marks .end:hover { text-decoration: underline; }
+#marks .end.empty { color: #888; }
+#marks .setend, #marks .clrend { border: 0; background: none; color: #888; padding: 0 2px; font-size: 13px; cursor: pointer; flex: none; }
+#marks .setend:hover { color: #3ea6ff; }
+#marks .clrend:hover { color: #d33; }
+#marks .del { border: 0; background: none; color: #888; padding: 0 4px; margin-left: auto; }
 #marks .del:hover { color: #d33; }
 footer { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .spacer { flex: 1; }

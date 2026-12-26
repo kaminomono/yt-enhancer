@@ -5,6 +5,7 @@
 //   twitch ：12m34s、1h2m3s
 //   歌回模式：留言格式補空白到 8 字元（預設補右側）＋「 / 」＋備註（歌名）
 //   parse  ：側邊欄手動輸入時間 → 秒數（12:34、1:02:03、754、754.5、12m34s、1h2m3s、00:12:34.567）
+//   clipText：片段格式「HH:MM:SS.mmm~HH:MM:SS.mmm 備註」（剪輯工具批次匯入用），只輸出有終點（end）的標記
 YTE.tsFormat = (() => {
   const p2 = (n) => String(n).padStart(2, '0');
 
@@ -96,5 +97,17 @@ YTE.tsFormat = (() => {
     return null;
   }
 
-  return { ffmpeg, comment, seconds, twitch, utawaku, commentText, exportText, dateText, parse };
+  // 複製用：片段格式，每行「起點~終點 備註」；沒有終點的標記略過，備註內換行改成空格
+  function clipText(entry) {
+    const lines = [];
+    let skipped = 0;
+    for (const mk of entry.marks) {
+      if (typeof mk.end !== 'number' || !(mk.end > mk.t)) { skipped++; continue; }
+      const note = String(mk.note || '').replace(/[\r\n]+/g, ' ').trim();
+      lines.push(ffmpeg(mk.t) + '~' + ffmpeg(mk.end) + (note ? ' ' + note : ''));
+    }
+    return { text: lines.join('\n'), copied: lines.length, skipped };
+  }
+
+  return { ffmpeg, comment, seconds, twitch, utawaku, commentText, exportText, dateText, parse, clipText };
 })();

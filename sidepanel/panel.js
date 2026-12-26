@@ -1,5 +1,7 @@
-// 時間標記側邊欄：查看、編輯備註、跳轉、調整時間點、複製、匯出、刪除
+// 時間標記側邊欄：查看、編輯備註、跳轉、調整時間點、設定終點、複製、匯出、刪除
 //   調整時間點：◀ ▶ 每次 ±1 秒（Shift+點 ±5 秒），調整後跳到新時間點；雙擊時間可直接輸入
+//   終點（end，可省略）：⏹ 以目前播放位置設定、雙擊輸入（清空＝清除）、◀ ▶ 微調、× 清除；終點必須晚於起點
+//   複製片段格式：「HH:MM:SS.mmm~HH:MM:SS.mmm 備註」，只輸出有終點的標記
 //   資料來源：chrome.storage.local.tsData（content/timestamp.js 寫入）
 //   自動跟隨目前分頁的影片（向分頁的 content script 詢問 videoId），也可從下拉選單切換到其他影片
 const F = YTE.tsFormat;
@@ -93,7 +95,7 @@ function renderMarks(e) {
   const list = $('marks');
   const marks = (e && e.marks) || [];
   $('empty').style.display = marks.length ? 'none' : '';
-  const sig = marks.map((m) => m.id + '@' + m.t).join(',') + '|' + (settings.tsUtawaku ? 1 : 0);
+  const sig = marks.map((m) => m.id + '@' + m.t + '~' + (m.end ?? '')).join(',') + '|' + (settings.tsUtawaku ? 1 : 0);
   if (list.dataset.sig === sig && list.dataset.vid === selected) {
     // 結構沒變：只更新不在輸入中的備註
     list.querySelectorAll('li').forEach((li) => {
@@ -128,14 +130,51 @@ function renderMarks(e) {
       editTime(time, m);
     });
     time.title += '\n單擊：跳到這個時間點　雙擊：輸入新的時間';
-    const nudgeBtn = (dir) => {
+    const nudgeBtn = (dir, field = 't') => {
       const b = document.createElement('button');
       b.className = 'nudge';
       b.textContent = dir < 0 ? '◀' : '▶';
-      b.title = (dir < 0 ? '往前' : '往後') + ' 1 秒（Shift+點：5 秒）';
-      b.addEventListener('click', (ev) => nudgeMark(m.id, dir * (ev.shiftKey ? 5 : 1)));
+      b.title = (field === 'end' ? '終點' : '') + (dir < 0 ? '往前' : '往後') + ' 1 秒（Shift+點：5 秒）';
+      b.addEventListener('click', (ev) => nudgeMark(m.id, dir * (ev.shiftKey ? 5 : 1), field));
       return b;
     };
+    // 終點：有設定時單擊跳轉、雙擊編輯；沒設定時點一下直接輸入
+    const hasEnd = typeof m.end === 'number';
+    const sep = document.createElement('span');
+    sep.className = 'sep';
+    sep.textContent = '~';
+    const end = document.createElement('button');
+    end.className = 'end' + (hasEnd ? '' : ' empty');
+    end.textContent = hasEnd ? F.comment(m.end, false) : '--:--';
+    end.title = hasEnd
+      ? '終點\nFFmpeg：' + F.ffmpeg(m.end) + '\n秒數：' + F.seconds(m.end) + '\n單擊：跳到終點　雙擊：輸入新的終點（清空＝清除）'
+      : '尚未設定終點：點一下輸入，或按 ⏹ 以目前播放位置設定';
+    let endTimer = null;
+    end.addEventListener('click', () => {
+      clearTimeout(endTimer);
+      if (!hasEnd) { editTime(end, m, 'end'); return; }
+      endTimer = setTimeout(() => seek(m, m.end), 250);
+    });
+    end.addEventListener('dblclick', () => {
+      clearTimeout(endTimer);
+      if (hasEnd) editTime(end, m, 'end');
+    });
+    const setEnd = document.createElement('button');
+    setEnd.className = 'setend';
+    setEnd.textContent = '⏹';
+    setEnd.title = '以目前播放位置設為終點';
+    setEnd.addEventListener('click', () => setEndToCurrent(m.id));
+    const endParts = [sep];
+    if (hasEnd) endParts.push(nudgeBtn(-1, 'end'), end, nudgeBtn(1, 'end')); else endParts.push(end);
+    endParts.push(setEnd);
+    if (hasEnd) {
+      const clr = document.createElement('button');
+      clr.className = 'clrend';
+      clr.textContent = '×';
+      clr.title = '清除終點';
+      clr.addEventListener('click', () => setMarkEnd(m.id, null));
+      endParts.push(clr);
+    }
     const note = document.createElement('input');
     note.className = 'note';
     note.type = 'text';
@@ -154,7 +193,8 @@ function renderMarks(e) {
     del.textContent = '✕';
     del.title = '刪除這筆';
     del.addEventListener('click', () => deleteMark(m.id));
-    li.append(no, nudgeBtn(-1), time, nudgeBtn(1), note, del);
+    // 第一行：序號、起點、終點、刪除；第二行：備註
+    li.append(no, nudgeBtn(-1), time, nudgeBtn(1), ...endParts, del, note);
     list.appendChild(li);
   });
 }
@@ -173,6 +213,7 @@ function render() {
   $('hkLabel').textContent = YTE.hotkeyLabel(settings.hkTimestamp) || 'Z';
   const has = !!(e && e.marks.length);
   $('btnCopy').disabled = !has;
+  $('btnCopyClip').disabled = !has;
   $('btnExport').disabled = !has;
   $('btnDeleteVideo').disabled = !e;
   $('btnExportAll').disabled = !Object.keys(data).length;
@@ -205,44 +246,90 @@ async function flushNote(id, value) {
 }
 
 // 調整時間點：改 t（實際時刻 wall 同步位移）、重新排序，並跳到新時間點確認
+//   有終點時起點必須早於終點，否則提示並不儲存
 async function setMarkTime(id, newT) {
   const vid = selected;
-  let target = null;
+  let target = null, blocked = null;
   await update((d) => {
     const e = d[vid];
     const m = e && e.marks.find((x) => x.id === id);
     if (!m) return false;
     const t = Math.max(0, Math.round(newT * 1000) / 1000);
     if (t === m.t) return false;
+    if (typeof m.end === 'number' && t >= m.end) { blocked = m.end; return false; }
     if (m.wall) m.wall = Math.round(m.wall + (t - m.t) * 1000);
     m.t = t;
     e.marks.sort((a, b) => a.t - b.t);
     e.updated = Date.now();
     target = m;
   });
+  if (blocked !== null) toast('起點不能晚於終點（終點 ' + F.comment(blocked, false) + '）');
   if (target) seek(target);
 }
 
-function nudgeMark(id, delta) {
+// 設定 / 清除終點（newEnd = null 清除）；終點必須晚於起點，否則提示並不儲存
+//   noSeek：以目前播放位置設定時不用再跳轉
+async function setMarkEnd(id, newEnd, noSeek) {
+  const vid = selected;
+  let target = null, blocked = null;
+  await update((d) => {
+    const e = d[vid];
+    const m = e && e.marks.find((x) => x.id === id);
+    if (!m) return false;
+    if (newEnd === null) {
+      if (!('end' in m)) return false;
+      delete m.end;
+    } else {
+      const end = Math.max(0, Math.round(newEnd * 1000) / 1000);
+      if (end <= m.t) { blocked = m.t; return false; }
+      if (end === m.end) return false;
+      m.end = end;
+      target = m;
+    }
+    e.updated = Date.now();
+  });
+  if (blocked !== null) toast('終點必須晚於起點（起點 ' + F.comment(blocked, false) + '）');
+  if (target && !noSeek) seek(target, target.end);
+}
+
+// 以目前播放位置設為終點（直播中為已直播時長，與起點同基準；不套用提前秒數）
+async function setEndToCurrent(id) {
+  const vid = selected;
+  const tab = await activeTab();
+  if (!tab || currentTabVid !== vid) { toast('目前分頁不是這部影片'); return; }
+  let r = null;
+  try { r = await chrome.tabs.sendMessage(tab.id, { type: 'yte-ts-point', videoId: vid }); } catch (e) { r = null; }
+  if (!r || !r.ok || typeof r.t !== 'number') { toast('無法取得目前播放位置：請重新整理 YouTube 分頁'); return; }
+  setMarkEnd(id, r.t, true);
+}
+
+function nudgeMark(id, delta, field = 't') {
   const e = data[selected];
   const m = e && e.marks.find((x) => x.id === id);
-  if (m) setMarkTime(id, m.t + delta);
+  if (!m) return;
+  if (field === 'end') { if (typeof m.end === 'number') setMarkEnd(id, m.end + delta); }
+  else setMarkTime(id, m.t + delta);
 }
 
 // 雙擊時間 → 輸入框（Enter / 離開儲存，Esc 取消）
-function editTime(btn, m) {
+//   field = 'end' 時編輯終點：空白＝清除終點
+function editTime(btn, m, field = 't') {
+  const isEnd = field === 'end';
   const input = document.createElement('input');
   input.className = 'time-edit';
-  input.value = F.comment(m.t, false);
-  input.title = '可輸入 12:34、1:02:03、754（秒）、12m34s';
+  input.value = isEnd ? (typeof m.end === 'number' ? F.comment(m.end, false) : '') : F.comment(m.t, false);
+  input.title = '可輸入 12:34、1:02:03、754（秒）、12m34s' + (isEnd ? '；清空後儲存＝清除終點' : '');
+  if (isEnd) input.placeholder = '終點';
   let done = false;
   const finish = (save) => {
     if (done) return;
     done = true;
-    const t = save ? F.parse(input.value) : null;
-    if (save && t === null) toast('時間格式不正確：' + input.value);
     input.replaceWith(btn);
-    if (t !== null) setMarkTime(m.id, t);
+    if (!save) return;
+    if (isEnd && !input.value.trim()) { setMarkEnd(m.id, null); return; }
+    const t = F.parse(input.value);
+    if (t === null) { toast('時間格式不正確：' + input.value); return; }
+    if (isEnd) setMarkEnd(m.id, t); else setMarkTime(m.id, t);
   };
   input.addEventListener('keydown', (ev) => {
     if (ev.isComposing) return;
@@ -266,16 +353,16 @@ async function deleteMark(id) {
 }
 
 // ===== 動作 =====
-async function seek(m) {
+async function seek(m, t = m.t) {
   const vid = selected;
   const tab = await activeTab();
   if (tab && currentTabVid === vid) {
     try {
-      const r = await chrome.tabs.sendMessage(tab.id, { type: 'yte-ts-seek', videoId: vid, t: m.t });
+      const r = await chrome.tabs.sendMessage(tab.id, { type: 'yte-ts-seek', videoId: vid, t });
       if (r && r.ok) return;
     } catch (e) { /* 改開新分頁 */ }
   }
-  chrome.tabs.create({ url: 'https://www.youtube.com/watch?v=' + vid + '&t=' + F.seconds(m.t) + 's' });
+  chrome.tabs.create({ url: 'https://www.youtube.com/watch?v=' + vid + '&t=' + F.seconds(t) + 's' });
 }
 
 async function record() {
@@ -296,6 +383,16 @@ async function copyComment() {
     utawaku: settings.tsUtawaku, formatted: settings.tsUtaFormatted, padLeft: settings.tsUtaPadLeft
   }));
   toast('已複製 ' + e.marks.length + ' 筆' + (settings.tsUtawaku ? '（歌回格式）' : ''));
+}
+
+// 複製片段格式（剪輯工具批次匯入用）：只輸出有終點的標記
+async function copyClip() {
+  const e = data[selected];
+  if (!e || !e.marks.length) return;
+  const r = F.clipText(e);
+  if (!r.copied) { toast('沒有設定終點的標記'); return; }
+  await navigator.clipboard.writeText(r.text);
+  toast('已複製 ' + r.copied + ' 筆片段' + (r.skipped ? '，略過 ' + r.skipped + ' 筆沒有終點' : ''));
 }
 
 function download(text, name) {
@@ -354,6 +451,7 @@ async function clearAll() {
   });
   $('btnRecord').addEventListener('click', record);
   $('btnCopy').addEventListener('click', copyComment);
+  $('btnCopyClip').addEventListener('click', copyClip);
   $('btnExport').addEventListener('click', exportOne);
   $('btnExportAll').addEventListener('click', exportAll);
   $('btnDeleteVideo').addEventListener('click', deleteVideo);
